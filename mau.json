@@ -1,0 +1,915 @@
+{
+ "_huong_dan": "File mau cho trang Ban dung video. Trang doc file nay luc mo. Moi phan tu trong 'mau' la mot mau. Khoa: id (khong dau, khong trung), name, group (nhom hien tren trang), desc, colors ('#mau1,#mau2' cho o mau), src (ma video mau trong 'nguon'). Mau sac video: grade {b,c,s,temp,vig,grain,gray,sepia,bars}, fx none|rain|bokeh|snow, fxAmt 0-1, tDur giay chuyen canh, fade true|false. Nhip: pace {min: giay toi thieu moi canh, max: giay toi da moi canh, speedMax: tang toc toi da (canh dai duoc tang toc truoc, chi khi van qua dai moi giu doan co dong tac nhieu nhat), slow: lam cham toi thieu cho canh ngan hon min (vd 0.75), idle: true bo doan dung yen dau/cuoi canh, img: giay moi anh, lastMax: giay canh cuoi}. KHONG dung cut (cu). speed: nhan them toc do. Khung: fit blur (video ngang trong khung doc). Chuyen canh: trans [danh sach lap lai cho clip 2..n: none|fade|black|white|slide|up|zoom|wipe]. Hieu ung: eff [none|punch|pulse|shake|flash|blurin], effFirst, lastMotion, motion {image:[in|out|lr|rl|up|none], video:[...]}. Mo dau thanh pham: hook (giay lay tu cuoi clip cuoi dua len dau), hookTrans, hookEff. Man ket: end {dur,bg,bg2}. Chu: title {y,x,dur,lines:[{text,style}]}, steps {text co {n}, x, y, style} moi canh mot nhan, caption {text,x,y,style} suot video, labels [{text,x,y}] + labelStyle, endText {text,x,y,last,style}, stickers [{text,x,y,size,when:start|end|all,fx,loop}]. Style chu: font (Be Vietnam Pro|Lora|Playfair Display|Montserrat|Oswald|Dancing Script|Pacifico), weight, italic, size (px tren khung 1080), color, color2 (mau dong thu 2 tro di), stroke, strokeW, shadow, box, boxColor, boxOp, align, fx none|fade|type|up|left|zoom|pop, loop none|pulse|float|swing|blink, rot. Phu de: sub {preset: box|yellow|kara|word|clean|red|mood, y, size, ...}. Am thanh: audio {origVol, duck}. Logo: logo {pos tl|tr|bl|br, size, op}. 'nguon' ghi lai video mau da phan tich (ten file) de lan sau chi xu ly file moi.",
+ "phien_ban": 2,
+ "cap_nhat": "2026-12-03",
+ "nguon": [
+  {
+   "id": "v01",
+   "file": "11 cho các bạn nam🙆🏼_♀️💕#kitkat #socola #chocolate #qua19thang11 #happymensday.mp4",
+   "ghi_chu": "21s, 1 cảnh dài quay từ trên xuống, xếp quà vào hộp, 1 dòng chữ nhỏ trắng có emoji phía trên suốt video, nhạc nền",
+   "mau": "quatang"
+  },
+  {
+   "id": "v02",
+   "file": "Barbecue Sausage Mac and Cheese Loaded Potatoes 🥔.mp4",
+   "ghi_chu": "82s, 27 cảnh ~2s, thớt gỗ, cận cảnh tay cắt, không chữ, tiếng động ASMR, kết bằng món hoàn thành nền tối",
+   "mau": "asmr"
+  },
+  {
+   "id": "v04",
+   "file": "Buldak Carbonara Tteokbokki Ramen #asmrcooking #noodles #viral #fyp #shorts.mp4",
+   "ghi_chu": "40s, 35 cảnh ~1.1s, nền tối, tay đeo móng, không chữ, tiếng ASMR",
+   "mau": "asmr"
+  },
+  {
+   "id": "v05",
+   "file": "Buldak Ramen + Rainy Night ⛈️🍜 #buldak #ramen #harrypotter.mp4",
+   "ghi_chu": "28s, 19 cảnh ~1s, tông hồng pastel ấm cúng, 1 dòng chữ nhỏ có emoji giữa khung suốt video, kết bằng cảnh ăn xem phim",
+   "mau": "amcung"
+  },
+  {
+   "id": "v06",
+   "file": "Cách Làm Cà Phê Sài Gòn Sữa Đá  __ Zanka Channel.mp4",
+   "ghi_chu": "21s, khung 2:3, máy đứng yên, hộp tiêu đề đầu video, nhãn định lượng từng bước chữ trắng (25ml sữa đặc, 150 gam đá...), kết 'Đây là thành quả'",
+   "mau": "phache"
+  },
+  {
+   "id": "v07",
+   "file": "Cách làm cánh gà chiên nước mắm.mp4",
+   "ghi_chu": "28s, mở đầu 10s cảnh món đã xong rồi mới vào cách làm, không chữ, có giọng kể",
+   "mau": "congthuc"
+  },
+  {
+   "id": "v08",
+   "file": "Cách làm ức gà ngon tuyệt.mp4",
+   "ghi_chu": "57s, video ngang trong khung dọc nền mờ, logo kênh góc phải trên, phụ đề nhỏ dưới theo giọng kể, mở bằng món đã xong",
+   "mau": "kechuyen"
+  },
+  {
+   "id": "v09",
+   "file": "Cách pha bạc xỉu __ White Coffee Recipes.mp4",
+   "ghi_chu": "32s, hộp tiêu đề tối '02 CÁCH PHA BẠC XỈU', nhãn bước 2 dòng Việt trắng + Anh cam, kết 'Chúc các bạn thành công' kèm tim vẽ tay",
+   "mau": "songngu"
+  },
+  {
+   "id": "v10",
+   "file": "Công thức mì Hảo Hảo #food #instantrecipe #congthucnauan #migoi #noodle #recipe.mp4",
+   "ghi_chu": "30s, 18 cảnh ~1.3s, mở bằng món xong + tiêu đề 3 dòng (Công thức / Mì trộn Hảo Hảo / Siêu ngon - Siêu dễ làm), chữ nhắn từng bước kiểu nói chuyện, danh sách nguyên liệu",
+   "mau": "congthuc"
+  },
+  {
+   "id": "v11",
+   "file": "Honey Cinnamon Iced Coffee🤍✨#coffee #coffeetok #coffeetime #coffeeathome #icedcoffeeathome.mp4",
+   "ghi_chu": "61s, cảnh dài chậm, bếp sáng màu xám, không chữ, nhãn dán bàn tay dễ thương, ASMR",
+   "mau": "asmr"
+  },
+  {
+   "id": "v12",
+   "file": "Hướng Dẫn Pha Chế Cafe Muối.mp4",
+   "ghi_chu": "58s, nền đen bàn trắng hạt cà phê rải, tiêu đề chữ to viền đen 'Chi tiết Cà phê muối để kinh doanh', nhãn định lượng trắng viền đen giữa ly",
+   "mau": "phache"
+  },
+  {
+   "id": "v13",
+   "file": "Hưỡng Dẫn Món _ Cacao Cafe #coffee #quancaffe #phachế #cafe #barista.mp4",
+   "ghi_chu": "36s, 1 cảnh máy đứng yên, tiêu đề 'Hướng dẫn pha / CACAO CAFE NGON TÁI SINH', nhãn bước chữ trắng đậm phía trên, kết bằng tên barista",
+   "mau": "phache"
+  },
+  {
+   "id": "v14",
+   "file": "Món ngon từ bông cải xanh #comnha #monngon #amthucviet #nauan #amthuc #monngonmoingay #buacomgiadinh.mp4",
+   "ghi_chu": "99s, video ngang nền mờ, tiêu đề IN HOA trắng phía trên, phụ đề nhỏ theo giọng kể, mở bằng món xong",
+   "mau": "kechuyen"
+  },
+  {
+   "id": "v15",
+   "file": "Sữa tươi cà phê và Bạc xỉu có gì khác nhau_ #coffee #cafe #drink #shorts.mp4",
+   "ghi_chu": "41s, người nói giữa khung, tên 2 món đặt 2 bên trên 2 ly suốt video, giọng nói",
+   "mau": "sosanh"
+  },
+  {
+   "id": "v16",
+   "file": "cold iced coffee ASMR  #shorts.mp4",
+   "ghi_chu": "19s, 18 cảnh ~0.6s rất nhanh, nền đen gỗ tối, găng đen, chớp thành phẩm ở giây đầu, không chữ",
+   "mau": "asmr"
+  },
+  {
+   "id": "v17",
+   "file": "เมนูรอเด็กๆเลิกเรียน อร่อยมาก😋#food #foodreels #homecooking #egg #foodlove.mp4",
+   "ghi_chu": "17s, 1 cảnh từ trên xuống, không chữ, KHÔNG CÓ TIẾNG (cần thêm nhạc hoặc giọng đọc)",
+   "mau": "congthuc"
+  },
+  {
+   "id": "v18",
+   "file": "𝐅𝐀𝐍𝐓𝐎𝐒 𝐑𝐄𝐅𝐑𝐄𝐒𝐇𝐄𝐑 _ Mentos Fanta Drink #shorts.mp4",
+   "ghi_chu": "17s, 6 cảnh, nền tối găng đen, chữ ký kênh nhỏ góc phải, không chữ, kết bằng ly thành phẩm",
+   "mau": "asmr"
+  }
+ ],
+ "mau": [
+  {
+   "id": "phache",
+   "name": "Hướng dẫn pha chế",
+   "group": "Pha chế, đồ uống",
+   "colors": "#3b2a20,#c89b6d",
+   "src": [
+    "v06",
+    "v12",
+    "v13"
+   ],
+   "desc": "Ly thành phẩm 2 giây kèm tiêu đề lớn, mỗi bước một nhãn đứng hết cảnh, cảnh dài được tăng tốc chứ không cắt ngang, kết bằng lời chúc",
+   "grade": {
+    "b": 1.03,
+    "c": 1.1,
+    "s": 1.06,
+    "temp": 0.1,
+    "vig": 0.18
+   },
+   "tDur": 0.4,
+   "trans": [
+    "none"
+   ],
+   "hook": 2,
+   "hookTrans": "fade",
+   "title": {
+    "y": 0.09,
+    "lines": [
+     {
+      "text": "Hướng dẫn pha",
+      "style": {
+       "font": "Oswald",
+       "weight": 400,
+       "size": 62,
+       "color": "#ffffff",
+       "shadow": true
+      }
+     },
+     {
+      "text": "CÀ PHÊ MUỐI",
+      "style": {
+       "font": "Oswald",
+       "weight": 700,
+       "size": 108,
+       "color": "#ffffff",
+       "stroke": "#000000",
+       "strokeW": 7,
+       "shadow": true
+      }
+     }
+    ]
+   },
+   "steps": {
+    "text": "Bước {n}",
+    "y": 0.2,
+    "style": {
+     "font": "Oswald",
+     "weight": 700,
+     "size": 76,
+     "color": "#ffffff",
+     "stroke": "#000000",
+     "strokeW": 5,
+     "shadow": true,
+     "fx": "fade"
+    }
+   },
+   "endText": {
+    "text": "Chúc các bạn thành công!",
+    "y": 0.2,
+    "last": 2.5,
+    "style": {
+     "font": "Dancing Script",
+     "weight": 700,
+     "size": 80,
+     "color": "#ffffff",
+     "shadow": true,
+     "fx": "fade"
+    }
+   },
+   "stickers": [
+    {
+     "text": "🤍",
+     "x": 0.82,
+     "y": 0.13,
+     "size": 80,
+     "when": "end",
+     "loop": "pulse"
+    }
+   ],
+   "sub": {
+    "preset": "yellow",
+    "y": 0.82
+   },
+   "audio": {
+    "origVol": 1
+   },
+   "pace": {
+    "min": 2.5,
+    "max": 4,
+    "speedMax": 3,
+    "idle": true,
+    "img": 3,
+    "lastMax": 2.5
+   }
+  },
+  {
+   "id": "songngu",
+   "name": "Pha chế song ngữ",
+   "group": "Pha chế, đồ uống",
+   "colors": "#f3e7d3,#c8862e",
+   "src": [
+    "v09"
+   ],
+   "desc": "Hộp tiêu đề tối hai màu, nhãn bước hai dòng Việt – Anh (dòng Anh màu cam), kết bằng chữ viết tay và tim",
+   "grade": {
+    "b": 1.06,
+    "c": 1.04,
+    "s": 1.1,
+    "temp": 0.12
+   },
+   "trans": [
+    "none"
+   ],
+   "hook": 2,
+   "hookTrans": "fade",
+   "title": {
+    "y": 0.12,
+    "lines": [
+     {
+      "text": "02 CÁCH PHA",
+      "style": {
+       "font": "Playfair Display",
+       "weight": 700,
+       "size": 58,
+       "color": "#e9b949",
+       "box": true,
+       "boxColor": "#20242b",
+       "boxOp": 0.8
+      }
+     },
+     {
+      "text": "BẠC XỈU",
+      "style": {
+       "font": "Playfair Display",
+       "weight": 700,
+       "size": 88,
+       "color": "#ffffff",
+       "box": true,
+       "boxColor": "#20242b",
+       "boxOp": 0.8
+      }
+     }
+    ]
+   },
+   "steps": {
+    "text": "Bước {n}\nStep {n}",
+    "y": 0.4,
+    "style": {
+     "font": "Dancing Script",
+     "weight": 700,
+     "size": 66,
+     "color": "#ffffff",
+     "color2": "#ffa53a",
+     "shadow": true,
+     "fx": "fade"
+    }
+   },
+   "endText": {
+    "text": "Chúc các bạn thành công",
+    "y": 0.45,
+    "last": 2.5,
+    "style": {
+     "font": "Dancing Script",
+     "weight": 700,
+     "size": 76,
+     "color": "#ffffff",
+     "shadow": true,
+     "fx": "fade"
+    }
+   },
+   "stickers": [
+    {
+     "text": "🤍",
+     "x": 0.36,
+     "y": 0.53,
+     "size": 60,
+     "when": "end",
+     "loop": "float"
+    },
+    {
+     "text": "🤍",
+     "x": 0.62,
+     "y": 0.55,
+     "size": 48,
+     "when": "end",
+     "loop": "float"
+    }
+   ],
+   "sub": {
+    "preset": "clean"
+   },
+   "pace": {
+    "min": 2.5,
+    "max": 4,
+    "speedMax": 3,
+    "idle": true,
+    "img": 3,
+    "lastMax": 2.5
+   }
+  },
+  {
+   "id": "congthuc",
+   "name": "Công thức món nhà làm",
+   "group": "Nấu ăn",
+   "colors": "#ff8a00,#fff3e0",
+   "src": [
+    "v10",
+    "v07",
+    "v17"
+   ],
+   "desc": "Mở bằng món đã xong, tiêu đề 3 dòng (Công thức – tên món – Siêu ngon siêu dễ làm), lời nhắn từng bước, phụ đề trắng",
+   "grade": {
+    "b": 1.05,
+    "c": 1.05,
+    "s": 1.12,
+    "temp": 0.05
+   },
+   "trans": [
+    "none"
+   ],
+   "hook": 2.5,
+   "hookTrans": "fade",
+   "title": {
+    "y": 0.08,
+    "lines": [
+     {
+      "text": "Công thức",
+      "style": {
+       "font": "Be Vietnam Pro",
+       "weight": 800,
+       "size": 52,
+       "color": "#ff8a00",
+       "shadow": true
+      }
+     },
+     {
+      "text": "Tên món ăn",
+      "style": {
+       "font": "Be Vietnam Pro",
+       "weight": 800,
+       "size": 86,
+       "color": "#ffffff",
+       "stroke": "#000000",
+       "strokeW": 7,
+       "shadow": true
+      }
+     },
+     {
+      "text": "Siêu ngon - Siêu dễ làm",
+      "style": {
+       "font": "Be Vietnam Pro",
+       "weight": 700,
+       "italic": true,
+       "size": 50,
+       "color": "#ff8a00",
+       "shadow": true
+      }
+     }
+    ]
+   },
+   "steps": {
+    "text": "Bước {n} nè",
+    "y": 0.16,
+    "style": {
+     "font": "Be Vietnam Pro",
+     "weight": 700,
+     "size": 54,
+     "color": "#ffffff",
+     "shadow": true,
+     "fx": "fade",
+     "stroke": "#000000",
+     "strokeW": 4
+    }
+   },
+   "sub": {
+    "preset": "clean",
+    "y": 0.8,
+    "size": 54,
+    "strokeW": 3,
+    "stroke": "#000000"
+   },
+   "pace": {
+    "min": 2,
+    "max": 3.2,
+    "speedMax": 2,
+    "idle": true,
+    "img": 2.5,
+    "lastMax": 3.5
+   }
+  },
+  {
+   "id": "kechuyen",
+   "name": "Món ngon kể chuyện",
+   "group": "Nấu ăn",
+   "colors": "#e9a34a,#3a2414",
+   "src": [
+    "v08",
+    "v14"
+   ],
+   "desc": "Video ngang đặt vào khung dọc nền mờ, tiêu đề IN HOA trên cùng, phụ đề karaoke nhỏ theo lời kể, logo kênh góc phải",
+   "grade": {
+    "b": 1.02,
+    "c": 1.06,
+    "s": 1.1,
+    "temp": 0.1,
+    "vig": 0.2
+   },
+   "fit": "blur",
+   "trans": [
+    "none"
+   ],
+   "hook": 2.5,
+   "hookTrans": "fade",
+   "title": {
+    "y": 0.06,
+    "dur": 3.5,
+    "lines": [
+     {
+      "text": "MÓN NGON LÀM KIỂU MỚI",
+      "style": {
+       "font": "Be Vietnam Pro",
+       "weight": 800,
+       "size": 54,
+       "color": "#ffffff",
+       "shadow": true
+      }
+     },
+     {
+      "text": "CÁCH NẤU CỰC KỲ ĐỘC ĐÁO",
+      "style": {
+       "font": "Be Vietnam Pro",
+       "weight": 600,
+       "size": 38,
+       "color": "#ffe08a",
+       "shadow": true
+      }
+     }
+    ]
+   },
+   "sub": {
+    "preset": "kara",
+    "size": 44,
+    "upper": false,
+    "y": 0.86,
+    "strokeW": 4
+   },
+   "logo": {
+    "pos": "tr",
+    "size": 0.2
+   },
+   "pace": {
+    "min": 2.5,
+    "max": 5,
+    "speedMax": 1.5,
+    "idle": true,
+    "img": 3
+   }
+  },
+  {
+   "id": "asmr",
+   "name": "ASMR điện ảnh",
+   "group": "ASMR, quảng cáo sản phẩm",
+   "colors": "#120d0a,#8a5a2b",
+   "src": [
+    "v02",
+    "v04",
+    "v11",
+    "v16",
+    "v18"
+   ],
+   "desc": "Nền tối tương phản cao, mỗi cảnh 2–3,5 giây giữ trọn động tác, mở bằng thành phẩm 1,5 giây, không chữ, giữ tiếng động thật",
+   "grade": {
+    "b": 0.96,
+    "c": 1.2,
+    "s": 1.12,
+    "temp": 0.08,
+    "vig": 0.45,
+    "grain": 0.06
+   },
+   "trans": [
+    "none"
+   ],
+   "hook": 1.5,
+   "hookTrans": "fade",
+   "eff": [
+    "none"
+   ],
+   "lastMotion": "in",
+   "audio": {
+    "origVol": 1.3,
+    "duck": false
+   },
+   "logo": {
+    "pos": "tr",
+    "size": 0.14,
+    "op": 0.6
+   },
+   "pace": {
+    "min": 2,
+    "max": 3.3,
+    "speedMax": 2,
+    "slow": 0.7,
+    "idle": true,
+    "img": 2.5,
+    "lastMax": 2
+   },
+   "tDur": 0.4
+  },
+  {
+   "id": "amcung",
+   "name": "Vlog ấm cúng ngày mưa",
+   "group": "Vlog, cảm xúc",
+   "colors": "#f6c6d6,#7a5a6a",
+   "src": [
+    "v05"
+   ],
+   "desc": "Tông pastel ấm, mưa nhẹ, cảnh chậm 2–3,5 giây hòa tan nhẹ, một dòng chữ có emoji suốt video và chú thích từng cảnh",
+   "grade": {
+    "b": 1.05,
+    "c": 0.96,
+    "s": 0.9,
+    "temp": 0.18,
+    "vig": 0.22,
+    "grain": 0.08
+   },
+   "fx": "rain",
+   "fxAmt": 0.35,
+   "trans": [
+    "fade"
+   ],
+   "motion": {
+    "image": [
+     "in"
+    ]
+   },
+   "caption": {
+    "text": "Mì cay + đêm mưa ⛈️🍜",
+    "y": 0.13,
+    "style": {
+     "font": "Be Vietnam Pro",
+     "weight": 700,
+     "size": 46,
+     "color": "#ffffff",
+     "shadow": true,
+     "fx": "none",
+     "stroke": "#000000",
+     "strokeW": 2
+    }
+   },
+   "sub": {
+    "preset": "mood"
+   },
+   "pace": {
+    "min": 3,
+    "max": 5,
+    "speedMax": 2,
+    "slow": 0.75,
+    "idle": true,
+    "img": 3.5,
+    "lastMax": 3.5
+   },
+   "tDur": 0.5,
+   "steps": {
+    "text": "Bước {n}",
+    "y": 0.8,
+    "style": {
+     "font": "Be Vietnam Pro",
+     "weight": 600,
+     "size": 46,
+     "color": "#ffffff",
+     "shadow": true,
+     "stroke": "#000000",
+     "strokeW": 2,
+     "fx": "fade"
+    }
+   }
+  },
+  {
+   "id": "quatang",
+   "name": "Quà tặng dễ thương",
+   "group": "Vlog, cảm xúc",
+   "colors": "#ffd6e0,#c0392b",
+   "src": [
+    "v01"
+   ],
+   "desc": "Cảnh dài nhìn từ trên xuống, câu hỏi nhỏ phía trên suốt video, tim và nơ nảy ở cuối",
+   "grade": {
+    "b": 1.06,
+    "c": 1.02,
+    "s": 1.08,
+    "temp": 0.1
+   },
+   "tDur": 0.5,
+   "trans": [
+    "fade"
+   ],
+   "caption": {
+    "text": "Quà 20/10 gì chưa các chị em ơi 🎀💕",
+    "y": 0.3,
+    "style": {
+     "font": "Be Vietnam Pro",
+     "weight": 700,
+     "size": 46,
+     "color": "#ffffff",
+     "shadow": true,
+     "fx": "none",
+     "stroke": "#000000",
+     "strokeW": 2
+    }
+   },
+   "stickers": [
+    {
+     "text": "💕",
+     "x": 0.76,
+     "y": 0.62,
+     "size": 130,
+     "when": "end",
+     "loop": "pulse"
+    },
+    {
+     "text": "🎀",
+     "x": 0.24,
+     "y": 0.7,
+     "size": 110,
+     "when": "end",
+     "loop": "swing"
+    }
+   ],
+   "pace": {
+    "min": 3,
+    "max": 8,
+    "speedMax": 2.5,
+    "idle": true,
+    "img": 3
+   }
+  },
+  {
+   "id": "sosanh",
+   "name": "So sánh hai món",
+   "group": "Nói chuyện, review",
+   "colors": "#2b2f36,#f2f2f2",
+   "src": [
+    "v15"
+   ],
+   "desc": "Người nói giữa khung, tên hai món đặt hai bên suốt video, tiêu đề câu hỏi ở đầu, phụ đề hộp đen",
+   "grade": {
+    "b": 1.03,
+    "c": 1.06,
+    "s": 1.04
+   },
+   "trans": [
+    "none"
+   ],
+   "title": {
+    "y": 0.07,
+    "dur": 3,
+    "lines": [
+     {
+      "text": "Món A và món B",
+      "style": {
+       "font": "Be Vietnam Pro",
+       "weight": 800,
+       "size": 58,
+       "color": "#ffffff",
+       "stroke": "#000000",
+       "strokeW": 6,
+       "shadow": true
+      }
+     },
+     {
+      "text": "khác nhau thế nào?",
+      "style": {
+       "font": "Be Vietnam Pro",
+       "weight": 800,
+       "size": 48,
+       "color": "#ffd400",
+       "stroke": "#000000",
+       "strokeW": 5,
+       "shadow": true
+      }
+     }
+    ]
+   },
+   "labels": [
+    {
+     "text": "Món A",
+     "x": 0.3,
+     "y": 0.34
+    },
+    {
+     "text": "Món B",
+     "x": 0.7,
+     "y": 0.34
+    }
+   ],
+   "labelStyle": {
+    "font": "Be Vietnam Pro",
+    "weight": 700,
+    "size": 42,
+    "color": "#ffffff",
+    "shadow": true,
+    "fx": "fade"
+   },
+   "sub": {
+    "preset": "box",
+    "y": 0.85
+   }
+  },
+  {
+   "id": "mood",
+   "name": "Reels tâm trạng",
+   "group": "Phong cách chung",
+   "colors": "#27406a,#070b16",
+   "desc": "Màu đêm lạnh, mưa rơi, ảnh phóng chậm, chuyển cảnh hòa tan",
+   "grade": {
+    "b": 0.9,
+    "c": 1.12,
+    "s": 0.78,
+    "temp": -0.45,
+    "vig": 0.6,
+    "grain": 0.18
+   },
+   "fx": "rain",
+   "fxAmt": 0.6,
+   "tDur": 0.8,
+   "trans": [
+    "fade"
+   ],
+   "motion": {
+    "image": [
+     "in",
+     "out"
+    ]
+   },
+   "sub": {
+    "preset": "mood"
+   },
+   "pace": {
+    "min": 2,
+    "max": 4,
+    "speedMax": 1.5,
+    "idle": true,
+    "img": 3
+   }
+  },
+  {
+   "id": "sale",
+   "name": "Clip bán hàng",
+   "group": "Phong cách chung",
+   "colors": "#ff5f57,#ffd04d",
+   "desc": "Màu rực, chuyển cảnh phóng nhanh, hình đập theo nhịp",
+   "grade": {
+    "b": 1.06,
+    "c": 1.1,
+    "s": 1.3
+   },
+   "tDur": 0.35,
+   "trans": [
+    "zoom"
+   ],
+   "motion": {
+    "image": [
+     "in"
+    ]
+   },
+   "effFirst": "punch",
+   "eff": [
+    "none"
+   ],
+   "sub": {
+    "preset": "word"
+   },
+   "pace": {
+    "min": 2,
+    "max": 4,
+    "speedMax": 1.5,
+    "idle": true,
+    "img": 3
+   }
+  },
+  {
+   "id": "cine",
+   "name": "Điện ảnh",
+   "group": "Phong cách chung",
+   "colors": "#1f4d57,#d98a4a",
+   "desc": "Viền đen trên dưới, tông xanh cam, lia máy chậm",
+   "grade": {
+    "c": 1.16,
+    "s": 0.85,
+    "temp": -0.15,
+    "vig": 0.4,
+    "bars": true
+   },
+   "tDur": 0.6,
+   "trans": [
+    "black"
+   ],
+   "motion": {
+    "image": [
+     "lr",
+     "rl"
+    ],
+    "video": [
+     "lr",
+     "rl"
+    ]
+   },
+   "pace": {
+    "min": 2,
+    "max": 4,
+    "speedMax": 1.5,
+    "idle": true,
+    "img": 3
+   }
+  },
+  {
+   "id": "retro",
+   "name": "Kỷ niệm phim cũ",
+   "group": "Phong cách chung",
+   "colors": "#cfae7f,#4a3828",
+   "desc": "Ngả vàng, hạt phim, bụi bay, hòa tan",
+   "grade": {
+    "b": 1.02,
+    "c": 0.94,
+    "s": 0.8,
+    "sepia": 0.4,
+    "temp": 0.2,
+    "vig": 0.55,
+    "grain": 0.38
+   },
+   "fx": "snow",
+   "fxAmt": 0.4,
+   "tDur": 0.7,
+   "trans": [
+    "fade"
+   ],
+   "motion": {
+    "image": [
+     "in"
+    ]
+   },
+   "pace": {
+    "min": 2,
+    "max": 4,
+    "speedMax": 1.5,
+    "idle": true,
+    "img": 3
+   }
+  },
+  {
+   "id": "fast",
+   "name": "Nhịp nhanh",
+   "group": "Phong cách chung",
+   "colors": "#3b7cf6,#13a5b5",
+   "desc": "Trượt liên tục, rung máy nhẹ, màu tươi",
+   "grade": {
+    "b": 1.04,
+    "c": 1.08,
+    "s": 1.2
+   },
+   "tDur": 0.3,
+   "trans": [
+    "slide",
+    "up"
+   ],
+   "motion": {
+    "image": [
+     "in"
+    ]
+   },
+   "eff": [
+    "none"
+   ],
+   "pace": {
+    "min": 2,
+    "max": 4,
+    "speedMax": 1.5,
+    "idle": true,
+    "img": 3
+   }
+  }
+ ],
+ "_quy_tac": [
+  "Không cắt ngang một động tác: điểm cắt đặt ở lúc động tác bắt đầu/kết thúc hoặc ở chỗ chuyển cảnh có sẵn.",
+  "Mỗi cảnh tối thiểu 2 giây (ASMR tối thiểu khoảng 2 giây), tối đa khoảng 3,5–4,5 giây; tổng video 20–35 giây, khoảng 6–9 bước.",
+  "Cảnh dài: tăng tốc vừa phải (tối đa 2–3 lần) thay vì chặt lấy khúc giữa; chỉ bỏ đoạn đứng yên ở đầu và cuối cảnh.",
+  "Cảnh quay liền quá dài (dài hơn max × speedMax): chia thành 2–3 bước tại chỗ tay nghỉ, không vứt bỏ phần còn lại.",
+  "Tự tìm chỗ chuyển cảnh trong video (so khung hình), không tách ra mẩu ngắn dưới 1,5 giây.",
+  "Vlog, ASMR, quà tặng: chọn MỘT vật chính (ly, tô, hộp quà) và giữ nó xuyên suốt từ đầu đến cuối; cảnh làm ở bình hay ly khác thì bỏ, chỉ nhắc bằng chữ (vd 'Rót sữa đã đánh bọt').",
+  "Cảnh quá ngắn so với nhịp mẫu thì làm chậm (0,75–0,8 lần) chứ không để chớp nhoáng.",
+  "Giữ đúng thứ tự câu chuyện của video gốc; không trộn cảnh của các bước khác nhau.",
+  "Mỗi bước có một nhãn mô tả đúng việc đang làm trong cảnh đó; nhãn đứng hết cảnh, tối thiểu 2 giây.",
+  "Mở đầu bằng thành phẩm chỉ khi cảnh cuối thật sự là thành phẩm; dài ít nhất 1,5–2 giây, chuyển bằng hòa tan hoặc cắt thẳng, không lóe trắng.",
+  "Video không có tiếng: thêm nhạc nền nhẹ và phụ đề lời kể.",
+  "Trước khi giao: xem lại bằng tờ khung hình 2 hình/giây, kiểm tra không có cảnh dưới 1,5 giây, không có chữ chớp tắt, không có đồ vật đổi đột ngột giữa một bước."
+ ]
+}

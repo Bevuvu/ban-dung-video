@@ -1,0 +1,32 @@
+name: Tải bộ giọng đọc AI
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/tai-giong-doc.yml'
+permissions:
+  contents: write
+jobs:
+  tai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tải giọng Piper tiếng Việt, bộ đọc ONNX và bộ tách âm
+        run: |
+          set -euo pipefail
+          mkdir -p tts
+          ORT=https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist
+          PH=https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build
+          HF=https://huggingface.co/rhasspy/piper-voices/resolve/main/vi/vi_VN/vais1000/medium
+          for f in ort.wasm.min.js ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm; do curl -fsSL --retry 3 -o tts/$f $ORT/$f; done
+          for f in piper_phonemize.js piper_phonemize.wasm piper_phonemize.data; do curl -fsSL --retry 3 -o tts/$f $PH/$f; done
+          for f in vi_VN-vais1000-medium.onnx vi_VN-vais1000-medium.onnx.json; do curl -fsSL --retry 3 -o tts/$f "$HF/$f?download=true"; done
+          curl -fsSL --retry 3 -o tts/MODEL_CARD.txt "$HF/MODEL_CARD?download=true" || true
+          ls -la tts
+      - name: Lưu vào kho
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tts
+          git commit -m "Thêm bộ giọng đọc AI tiếng Việt" || echo "Không có gì mới"
+          git push

@@ -1,0 +1,17 @@
+{
+ "name": "Bàn dựng video",
+ "short_name": "Bàn dựng",
+ "description": "Dựng video ngắn 20–60 giây: chọn mẫu, sửa chữ, lồng tiếng AI, xuất MP4.",
+ "lang": "vi",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#16181d",
+ "theme_color": "#16181d",
+ "icons": [
+  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
