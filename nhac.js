@@ -203,7 +203,7 @@
     for (let i = 0; i < n; i++) { const t = i / SR; o[i] = nz() * Math.pow(t / L, 2.6); } biquad('hp', 4000, .7)(o); for (let i = 0; i < n; i++) o[i] *= v * .45; return o; };
 
   /* ---------------- hòa âm ---------------- */
-  const SC = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] };
+  const SC = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], hminor: [0, 2, 3, 5, 7, 8, 11] };
   function chordOf(root, sc, deg, ext) { const st = [0, 2, 4]; if (ext >= 7) st.push(6); if (ext >= 9) st.push(8);
     return st.map(k => root + sc[(deg + k) % 7] + 12 * Math.floor((deg + k) / 7)); }
   /* xếp nốt hợp âm cho gần với hợp âm trước (chuyển giọng mượt) */
@@ -261,6 +261,13 @@
       { prog: [0, 4, 5, 3], A: [[[0, 2, 4], [2, 2, 4], [4, 4, 4], [8, 2, 2], [10, 2, 4], [12, 4, 5]], [[0, 2, 4], [2, 2, 4], [4, 4, 4], [8, 2, 1], [10, 2, 4], [12, 4, 6]], [[0, 2, 7], [2, 2, 7], [4, 4, 7], [8, 2, 5], [10, 2, 7], [12, 4, 9]], [[0, 2, 8], [2, 2, 7], [4, 2, 5], [6, 2, 3], [8, 8, 5]]],
         end: [[0, 2, 8], [2, 2, 7], [4, 2, 5], [6, 2, 7], [8, 4, 8], [12, 4, 9]], cadV: [[0, 2, 8], [2, 2, 6], [4, 2, 4], [6, 2, 6], [8, 8, 8]] }
     ],
+    /* rón rén (gam thứ hòa âm): nốt ngắn nhón chân, đi lên rồi trượt về chủ âm */
+    ron: [
+      { prog: [0, 3, 4, 0], A: [[[0, 1, 0], [2, 1, 2], [4, 1, 4], [6, 1, 7], [8, 1, 6], [10, 1, 7], [12, 2, 4]], [[0, 1, 3], [2, 1, 5], [4, 1, 7], [6, 1, 5], [8, 2, 3], [12, 1, 2], [14, 1, 1]], [[0, 1, 1], [2, 1, 4], [4, 1, 6], [6, 1, 4], [8, 1, 1], [10, 1, -1], [12, 2, 1]], [[0, 2, 0], [4, 1, 4], [6, 1, 3], [8, 1, 2], [10, 1, 1], [12, 2, 0]]],
+        end: [[0, 1, 0], [2, 1, 0], [4, 1, 0], [8, 2, 7], [12, 1, 4]], cadIV: [[0, 1, 3], [2, 1, 5], [4, 1, 7], [6, 1, 5], [8, 2, 3], [12, 1, 2], [14, 1, 1]], cadV: [[0, 1, 1], [2, 1, 4], [4, 1, 6], [6, 1, 4], [8, 1, 1], [10, 1, -1], [12, 2, 1]] },
+      { prog: [0, 5, 3, 4], A: [[[0, 1, 4], [3, 1, 4], [4, 1, 2], [6, 1, 0], [8, 2, 4], [12, 1, 5], [14, 1, 4]], [[0, 1, 5], [3, 1, 5], [4, 1, 2], [6, 1, 0], [8, 2, 5], [12, 1, 7], [14, 1, 5]], [[0, 1, 3], [3, 1, 3], [4, 1, 5], [6, 1, 3], [8, 2, 0], [12, 1, 2], [14, 1, 3]], [[0, 1, 4], [2, 1, 6], [4, 1, 8], [6, 1, 6], [8, 1, 4], [10, 1, 1], [12, 2, -1]]],
+        end: [[0, 1, 4], [2, 1, 4], [4, 1, 6], [6, 1, 6], [8, 1, 8], [10, 1, 8], [12, 2, 6]] }
+    ],
     nhe: [
       { prog: [3, 4, 2, 5], A: [[[0, 6, 7], [6, 2, 5], [8, 4, 4], [12, 4, 5]], [[0, 6, 6], [6, 2, 4], [8, 8, 8]], [[0, 6, 6], [6, 2, 4], [8, 4, 2], [12, 4, 4]], [[0, 4, 7], [4, 4, 6], [8, 8, 5]]],
         end: [[0, 4, 5], [4, 4, 7], [8, 4, 9], [12, 4, 8]], cadIV: [[0, 6, 7], [6, 2, 5], [8, 4, 4], [12, 4, 3]], cadV: [[0, 6, 6], [6, 2, 4], [8, 4, 8], [12, 4, 6]] },
@@ -274,6 +281,10 @@
   /* ---------------- phong cách ---------------- */
   const STYLES = {
     vuinhon: { name: 'Vui nhộn bắt tai', bpm: [108, 120], sc: 'major', root: [62, 67], hooks: HOOKS.vui, rev: [.78, .45, .14], kit: 1, mix: { whistle: .335, pizzlo: 1.03, pizz: 2.14, uke: .785, marimba: 1.1, kick: .4, clap: 1.53, shaker: 3.67, claves: 2.19, xylo: 1.48 } },
+    nhietdoi: { name: 'Marimba nhiệt đới', bpm: [100, 108], sc: 'major', root: [62, 67], hooks: HOOKS.vui, rev: [.8, .45, .16], side: .5, kit: 1, mix: { marimba: 1.15, whistle: .35, pizzlo: 1.02, kick: .355, clap: 1.55, shaker: 3.55, pad: .5, xylo: 2.56, glock: 1.1, revcym: .7 } },
+    tinhnghich: { name: 'Rón rén tinh nghịch', bpm: [100, 112], sc: 'hminor', root: [62, 67], hooks: HOOKS.ron, rev: [.75, .5, .14], kit: 1, mix: { pizz: 4.7, pizzlo: 1.08, rim: 1.9, claves: 2.1, kick: .41, shaker: 3.8, xylo: 2.85 } },
+    jazz: { name: 'Jazz quán ăn', bpm: [112, 126], sc: 'major', root: [60, 65], hooks: HOOKS.vui, ext: 7, swing: .3, rev: [.8, .45, .2], kit: 1, mix: { piano: .65, pizzlo: 1.27, hat: 2.3, rim: 2.9, shaker: 4, kick: .48 } },
+    lofidan: { name: 'Lofi piano thư giãn', bpm: [72, 82], sc: 'major', root: [60, 65], hooks: HOOKS.nhe, ext: 7, swing: .22, rev: [.84, .45, .3], lp: 6800, crackle: 1, kit: 1, mix: { piano: .71, sub: .24, kick: .46, snare: 1.92, hat: 22, glock: 1.6 } },
     nhenhang: { name: 'Nhẹ nhàng trong trẻo', bpm: [78, 90], sc: 'major', root: [60, 65], hooks: HOOKS.nhe, ext: 7, rev: [.86, .4, .3], kit: 1, mix: { harp: 3.2, pad: .8, kick: .7, clap: 4.5, shaker: 4.8, glock: 2.57 } },
     lofi: { name: 'Lofi nhẹ nhàng', bpm: [72, 86], sc: 'major', swing: .2, root: [57, 64], progs: [[[1, 7], [4, 7], [0, 9], [5, 7]], [[0, 9], [5, 7], [1, 7], [4, 7]], [[3, 9], [2, 7], [1, 7], [4, 7]]], rev: [.82, .45, .3], lp: 7800, crackle: 1 },
     piano: { name: 'Piano tâm trạng', bpm: [62, 74], sc: 'major', root: [55, 62], progs: [[[5, 5], [3, 9], [0, 5], [4, 5]], [[0, 9], [4, 5], [5, 7], [3, 9]], [[5, 7], [4, 5], [3, 9], [4, 5]]], rev: [.88, .35, .42] },
@@ -364,6 +375,35 @@
         if (sec > 0) { for (const bt of B ? [0, 2, 2.5] : [0, 2]) { hit('kick', T(k, bt), B ? (bt === 2.5 ? .45 : .7) : .5, { x: { hi: 85, dec: 11, click: .08 }, lp: 3000 }); kicks.push(T(k, bt)); }
           if (!B) for (const bt of [1.5, 3.5]) add('claves', 1, T(k, bt), .2, .33, { pan: -.3, rev: .1 }); }
         for (let e = 0; e < 8; e++) add('shaker', 1 + ((e + k) % 4), T(k, e / 2), .2, (e % 2 ? .5 : .32) * en, { pan: .38 });
+      } else if (S === 'nhietdoi') {
+        const B = sec === 2, mv = voice(chordAt(k), 64, prevU); prevU = mv;
+        for (let bt = 0; bt < 4; bt++) if (sec > 0 || bt % 2 === 0) { hit('kick', T(k, bt), B ? .8 : .55, { x: { hi: 90, dec: 10, click: .06 }, lp: 2600 }); kicks.push(T(k, bt)); }
+        if (B) for (const bt of [1, 3]) hit('clap', T(k, bt), .5, { rev: .25 });
+        for (let e = 0; e < 8; e++) add('shaker', 1 + ((e + k) % 4), T(k, e / 2), .2, (e % 2 ? .5 : .3) * en, { pan: .35 });
+        for (const bt of [.5, 1.5, 2.5, 3, 3.5]) mv.forEach((m, j) => add('marimba', m, T(k, bt) + j * .004, .3 * b, (bt === 3 ? .3 : .42) * en, { pan: -.25 + j * .2, rev: .15 }));
+        for (const [bt, o] of [[0, 0], [1.5, 0], [2, 0], [3.5, 12]]) add('pizzlo', bn + o, T(k, bt), .5 * b, .85, { pan: -.1, rev: .06 });
+        if (B) for (const m of v) add('pad', m, T(k, 0), 4 * b, .22, { rev: .4, side: 1 });
+        if (k === Bs - 1 && Bs < K) hit('revcym', T(k, 4) - 1.2, .5, { x: { len: 1.2 } });
+      } else if (S === 'tinhnghich') {
+        const B = sec === 2, nb = bassN(k + 1), app = k + 1 >= K ? bassN(K) + 1 : nb + (nb > bn ? -1 : 1);
+        [bn, bn + 7, bn + 12, app].forEach((m, j) => add('pizzlo', m, T(k, j), .26 * b, j === 0 ? .95 : .75, { pan: -.15, rev: .1 }));
+        for (const bt of [1.5, 3.5]) for (const m of v) add('pizz', m, T(k, bt), .2 * b, .4 * en, { pan: (m - 62) / 18, rev: .15 });
+        if (sec > 0) { for (const bt of [1, 3]) hit('rim', T(k, bt), B ? .35 : .25, { pan: -.2, rev: .2 }); if (k % 2) add('claves', 1, T(k, 3.75), .2, .3, { pan: .3, rev: .1 }); }
+        if (B) { for (const bt of [0, 2]) { hit('kick', T(k, bt), .45, { x: { hi: 70, dec: 12, click: .05 }, lp: 1800 }); kicks.push(T(k, bt)); } for (let e = 0; e < 4; e++) add('shaker', 1 + ((e + k) % 4), T(k, e + .5), .2, .3, { pan: .35 }); }
+      } else if (S === 'jazz') {
+        const B = sec === 2, ch = chordAt(k), third = ch[1] - ch[0], nb = bassN(k + 1), app = k + 1 >= K ? bassN(K) - 1 : nb + (nb > bn ? -1 : 1);
+        [bn, bn + third, bn + 7, app].forEach((m, j) => add('pizzlo', m, T(k, j), .9 * b, j === 0 ? .95 : .8, { pan: -.15, rev: .1 }));
+        const cv = voice(ch.slice(1), 64, prevU); prevU = cv;
+        for (const [bt, dl, vv] of B ? [[0, .9, .4], [1.5, .5, .34], [3.5, .4, .3]] : [[0, .9, .36], [1.5, .5, .3]]) cv.forEach((m, j) => add('piano', m, T(k, bt) + j * .006, dl * b, vv * en, { pan: .2, rev: .35 }));
+        if (sec > 0) { for (const bt of [0, 1, 1.5, 2, 3, 3.5]) hit('hat', T(k, bt), bt % 1 ? .16 : .26, { pan: .3, rev: .25 }); for (const bt of [1, 3]) hit('rim', T(k, bt), .2, { pan: -.25, rev: .25 });
+          for (let e = 0; e < 4; e++) add('shaker', 1 + ((e + k) % 4), T(k, e), .2, .22, { pan: -.3 }); hit('kick', T(k, 0), .3, { x: { hi: 60, dec: 12, click: .02 }, lp: 1200 }); }
+      } else if (S === 'lofidan') {
+        const B = sec === 2, cv = voice(chordAt(k), 62, prevU); prevU = cv;
+        for (const [bt, dl, vv] of [[0, 2.4, .42], [2.5, 1.4, .3]]) cv.forEach((m, j) => add('piano', m, T(k, bt) + j * .018, dl * b, vv * en, { pan: -.1 + j * .07, rev: .35 }));
+        if (sec > 0) { add('sub', bn, T(k, 0), 1.6 * b, .75); add('sub', bn + (k % 2 ? 7 : 0), T(k, 2.5), 1.2 * b, .6);
+          for (const bt of [0, 2.5]) { hit('kick', T(k, bt), .6, { x: { hi: 70, dec: 10, click: .05 }, lp: 2400 }); kicks.push(T(k, bt)); }
+          for (const bt of [1, 3]) hit('snare', T(k, bt), .38, { x: { lp: 3000, bp: 1800 }, rev: .2 });
+          for (let e = 0; e < 8; e++) hit('hat', T(k, e / 2), e % 2 ? .16 : .24, { pan: .25 }); if (B && k % 2) add('glock', degM(4) + 24, T(k, 3.5), .8, .25, { pan: .35, rev: .5 }); }
       } else if (S === 'nhenhang') {
         const B = sec === 2, lb = bn < 43 ? bn + 12 : bn, arp = [lb, lb + 7, v[0], v[1], v[2], v[1], v[0], lb + 7];
         for (let e = 0; e < 8; e++) add('piano', arp[e], T(k, e / 2), (e === 0 ? 3.9 : 1.6) * b, (e === 0 ? .42 : .26) * (B ? 1 : .9), { pan: -.18 + e * .03, rev: .4 });
@@ -426,10 +466,14 @@
     /* giai điệu */
     const ring = D - F, fv = voice(chordAt(K), opt.center || 62, prevV), fb = bassN(K), gOct = root + 12 >= 76 ? 12 : 24;
     if (HK) {
-      for (let k = mStart; k < K; k++) { const fill = S === 'vuinhon' && k === Bs - 1 && Bs < K, inB = k >= Bs;
+      for (let k = mStart; k < K; k++) { const fill = (S === 'vuinhon' || S === 'nhietdoi') && k === Bs - 1 && Bs < K, inB = k >= Bs;
         for (const [s0, ln, d] of hookBar(k)) { if (fill && s0 >= 12) continue; const m = degM(d), t = T(k, s0 / 4), L = ln / 4 * b, vv = s0 % 8 === 0 ? .85 : s0 % 4 === 0 ? .76 : .66;
           if (S === 'vuinhon') { if (!inB) add('glock', m + gOct, t, Math.max(L, .45), vv * .8, { pan: .15, rev: .25 });
             else { add('whistle', m + 12, t, L * .9, vv * .9, { rev: .3, dly: 1 }); add('glock', m + gOct, t, Math.max(L, .45), vv * .42, { pan: .25, rev: .3 }); } }
+          else if (S === 'nhietdoi') { if (!inB) add('xylo', m + 12, t, Math.max(L, .3), vv * .85, { pan: .1, rev: .22 });
+            else { add('whistle', m + 12, t, L * .9, vv * .9, { rev: .3, dly: 1 }); add('xylo', m + 24, t, Math.max(L, .3), vv * .35, { pan: -.2, rev: .22 }); } }
+          else if (S === 'tinhnghich') { add('pizz', m + 12, t, Math.min(L, .22), vv * .85, { pan: .12, rev: .18 }); if (inB) add('xylo', m + 24, t, .25, vv * .45, { pan: -.2, rev: .2 }); }
+          else if (S === 'jazz') { add('piano', m + 12, t, L * .95 + .05, vv * .82, { pan: -.05, rev: .35 }); if (inB) add('piano', m + 24, t, L * .95 + .05, vv * .4, { pan: .05, rev: .35 }); }
           else { add('piano', m + 12, t, L * 1.05 + .12, vv * (inB ? .86 : .8), { pan: .12, rev: .45 }); if (inB && s0 % 4 === 0) add('glock', m + 24, t, .9, vv * .22, { pan: .3, rev: .5 }); } }
         if (fill) [4, 5, 6, 7].forEach((d, j) => add('xylo', degM(d) + 12, T(k, 3 + j / 4), .3, .5 + j * .08, { pan: -.2 + j * .1, rev: .2 })); }
     } else {
@@ -444,6 +488,14 @@
       add('glock', degM(7) + gOct, F, ring, .7, { pan: .2, rev: .35 }); add('glock', degM(4) + gOct, F + .07, ring, .45, { pan: .3, rev: .35 });
       add('xylo', degM(4) + 12, F - b / 2, .3, .6, { pan: -.15, rev: .2 }); add('xylo', degM(7) + 12, F, .6, .8, { pan: -.1, rev: .2 });
       hit('kick', F, .8, { x: { hi: 85, dec: 9, click: .1 }, lp: 3000 }); hit('clap', F, .55, { rev: .35 }); }
+    else if (S === 'nhietdoi') { const mv = voice(chordAt(K), 70, null); mv.forEach((m, j) => add('marimba', m, F + j * .012, ring, .55, { pan: -.2 + j * .2, rev: .3 })); add('pizzlo', fb, F, ring * .6, 1, { rev: .1 });
+      add('glock', degM(7) + gOct, F, ring, .55, { pan: .2, rev: .35 }); add('xylo', degM(4) + 12, F - b / 2, .3, .6, { rev: .2 }); add('xylo', degM(7) + 12, F, .6, .8, { rev: .2 });
+      hit('kick', F, .8, { x: { hi: 90, dec: 9, click: .06 }, lp: 2600 }); hit('clap', F, .5, { rev: .35 }); fv.forEach(m => add('pad', m, F, ring, .2, { rev: .5 })); }
+    else if (S === 'tinhnghich') { add('pizzlo', fb, F, .3, .8, { rev: .2 }); fv.forEach(m => add('pizz', m + 12, F, .25, .45, { rev: .3 })); add('xylo', degM(7) + 24, F, .3, .6, { rev: .3 });
+      add('pizzlo', fb - 12 < 36 ? fb : fb - 12, F + b, .35, 1, { rev: .3 }); add('pizz', degM(0) + 12, F + b, .3, .6, { rev: .3 }); hit('kick', F + b, .45, { x: { hi: 70, dec: 12, click: .05 }, lp: 1800 }); }
+    else if (S === 'jazz') { const cv = voice(chordAt(K), 64, null); [...cv, degM(8) + 12].forEach((m, j) => add('piano', m, F + j * .035, ring, .42, { rev: .45, pan: .2 })); add('pizzlo', fb, F, ring * .7, 1, { rev: .15 });
+      add('piano', degM(7) + 24, F + b * .66, ring, .3, { rev: .5 }); hit('hat', F, .35, { x: { open: 1 }, rev: .4 }); }
+    else if (S === 'lofidan') { fv.forEach((m, j) => add('piano', m, F + j * .03, ring, .45, { rev: .5 })); add('sub', fb, F, ring * .6, .5); add('glock', degM(7) + 24, F + b, ring, .3, { rev: .55, pan: .25 }); }
     else if (S === 'nhenhang') { fv.forEach(m => add('piano', m, F, ring, .45, { rev: .5 })); add('piano', fb < 43 ? fb + 12 : fb, F, ring, .5, { rev: .45 }); add('piano', degM(7) + 12, F, ring, .45, { rev: .5, pan: .1 });
       const hv = voice(chordAt(K), 70, null), hs = []; for (const o of [0, 12]) for (const m of hv) hs.push(m + o); hs.sort((x, y) => x - y);
       hs.forEach((m, j) => add('harp', m, F + j * b / 6, ring, .32, { pan: -.3 + .6 * j / hs.length, rev: .5 })); add('glock', degM(7) + 24, F + b, ring, .3, { pan: .25, rev: .55 });

@@ -6,7 +6,8 @@ Mở app: https://bevuvu.github.io/ban-dung-video/
 
 ## Có gì mới (12/2026)
 - **Mẫu “Ăn gì quay đó” – bỏ clip vào là ra**: chọn các clip nấu ăn quay trong ngày → chọn mẫu → gõ tên món. App tự xếp clip theo giờ quay, bỏ đoạn đứng yên, tăng tốc vừa phải, mở bằng món đã xong kèm tên món, chuyển cảnh mượt, kết “Ăn thôi! 😋”, rất ít chữ, không lồng tiếng.
-- **Nhạc nền bằng đàn thật**: thêm kiểu **Vui nhộn bắt tai** (violin/cello gảy, chuông glockenspiel, ukulele, huýt sáo, marimba) và **Nhẹ nhàng trong trẻo** (piano thật, đàn hạc). Câu nhạc chủ đề viết sẵn, lặp lại dễ nhớ; kết tròn về hợp âm chủ đúng lúc video hết. Kiểu Piano tâm trạng cũng dùng tiếng piano thật.
+- **Nhạc nền bằng đàn thật, 6 kiểu mới**: Vui nhộn bắt tai (violin/cello gảy, glockenspiel, ukulele, huýt sáo), Marimba nhiệt đới, Rón rén tinh nghịch, Jazz quán ăn, Lofi piano thư giãn, Nhẹ nhàng trong trẻo (piano, đàn hạc). Câu nhạc chủ đề viết sẵn, lặp lại dễ nhớ; kết tròn về hợp âm chủ đúng lúc video hết. Mẫu có thể gắn nhiều kiểu nhạc: mỗi video tự chọn một kiểu, bấm “Đổi bài khác” là sang kiểu khác.
+- **Cắt ghép mượt hơn**: tốc độ tua nhanh tự chọn sao cho mỗi khung xuất ứng đúng số nguyên khung gốc (video 60 hình/giây: 1,5x, 2x…), lấy đúng khung gần nhất nên không còn giật cục; điểm vào cảnh dời tới lúc tay ngừng; mẫu nấu ăn chỉ dùng chuyển cảnh hòa tan êm; cảnh cuối thong thả 1x, không trùng hình với cảnh mở đầu.
 - **Nhạc tự nhỏ lại chỗ có tiếng nấu** (xèo xèo, dao thớt, đổ sốt…) và **tự cân tiếng gốc** các clip to đều, không chói — bật/tắt ở mục Âm thanh.
 - **Chuyển cảnh mượt bằng card đồ họa**: 11 kiểu (hòa tan, hòa mờ, lia máy có nhòe chuyển động, trượt, phóng vào, phóng xuyên, quét, mở tròn, lóe sáng phim, nhiễu số…). Cảnh sau chạy liên tục trong lúc chuyển, không còn đứng hình; tiếng hai cảnh đan chéo nhau.
 - **Tự chọn chuyển cảnh theo nội dung**: máy quay lia hướng nào thì chuyển cảnh lia theo hướng đó; hai cảnh khác hẳn nhau thì hòa mờ; cảnh sáng bừng thì lóe sáng phim.
