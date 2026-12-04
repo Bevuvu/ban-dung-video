@@ -1,6 +1,6 @@
 /* Bàn dựng video: lưu app vào máy để mở được khi không có mạng */
-const V = 'bdv-app-v2', TTS = 'bdv-tts-v1';
-const SHELL = ['./', 'index.html', 'mau.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'nhac/lofi-nhe.mp3', 'chuyencanh.js', 'nhac.js', 'giong.js', 'giong-cau-mau.js', 'lib/mediabunny.min.js'];
+const V = 'bdv-app-v3', TTS = 'bdv-tts-v1';
+const SHELL = ['./', 'index.html', 'mau.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'nhac/lofi-nhe.mp3', 'chuyencanh.js', 'nhac.js', 'giong.js', 'giong-cau-mau.js', 'lib/mediabunny.min.js', 'nhac/mau/kit.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== TTS).map(k => caches.delete(k)))).then(() => self.clients.claim()));

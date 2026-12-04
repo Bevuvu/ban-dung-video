@@ -119,6 +119,16 @@
       const e = Math.min(1, i / 180) * (i > rs ? Math.max(0, 1 - (i - rs) / (.06 * SR)) : 1); o[i] = Math.tanh(s * 1.3) * e * v * .55; }
     return o;
   };
+  /* huýt sáo: sóng sin trong, vào nốt hơi luyến từ dưới lên, rung nhẹ, có hơi gió */
+  INS.whistle = (f, dur, v, x) => {
+    const n = Math.ceil((dur + .09) * SR), o = new Float32Array(n), nz = noiseGen((f * 13) | 0), bp = new SVF(), rs = dur * SR, sc = x && x.scoop != null ? x.scoop : .035; let ph = 0;
+    for (let i = 0; i < n; i++) { const t = i / SR, vb = Math.sin(TAU * 5.6 * t + 1.3) * clamp((t - .12) * 5, 0, 1), fi = f * (1 + .011 * vb) * (1 - sc * Math.exp(-t * 45)); ph += TAU * fi / SR;
+      bp.step(nz(), fi, 5); const e = Math.min(1, t / .028) * (1 + .06 * vb) * (i > rs ? Math.exp(-(i - rs) / (.03 * SR)) : 1);
+      o[i] = (Math.sin(ph) + .035 * Math.sin(2 * ph) + bp.bp * .3) * e * v * .5; }
+    return o;
+  };
+  /* ukulele: dây gảy ngắn, sáng */
+  INS.uke = (f, dur, v, x) => INS.guitar(f, dur, v, Object.assign({ bright: .6, damp: .9935 }, x || {}));
   INS.sawbass = (f, dur, v) => {
     const n = Math.ceil((dur + .05) * SR), o = new Float32Array(n), dt = f / SR, rs = dur * SR; let p = 0, l1 = 0, l2 = 0, a = 0, ph = 0;
     for (let i = 0; i < n; i++) { const t = i / SR; if ((i & 15) === 0) a = Math.exp(-TAU * (160 + 1100 * Math.exp(-t * 16)) / SR);
@@ -126,6 +136,39 @@
       l1 = l1 * a + s * (1 - a); l2 = l2 * a + l1 * (1 - a); const e = Math.min(1, i / 60) * (i > rs ? Math.max(0, 1 - (i - rs) / (.05 * SR)) : 1); o[i] = l2 * e * v * .7; }
     return o;
   };
+
+  /* ---------------- nhạc cụ thu âm thật ----------------
+     Tiếng đàn thật lấy từ bộ mẫu VSCO 2 Community Edition (Versilian Studios, giấy phép CC0 – dùng tự do,
+     kể cả thương mại, không cần ghi công): piano, đàn hạc, chuông glockenspiel, marimba, xylophone,
+     violin và cello gảy (pizzicato), lắc shaker, claves. Mỗi nốt được dịch cao độ từ mẫu gần nhất. */
+  const KIT = { s: {}, ready: false, p: null };
+  function setKit(obj) { for (const k in obj) KIT.s[k] = obj[k].slice().sort((a, b) => a.m - b.m); KIT.ready = Object.keys(KIT.s).length > 0; }
+  function trimHead(d) { let pk = 0; for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; }
+    const th = pk * .02; let i0 = 0; while (i0 < d.length && Math.abs(d[i0]) < th) i0++; i0 = Math.max(0, i0 - Math.round(.002 * SR)); return i0 ? d.subarray(i0) : d; }
+  function loadKit(base) {
+    if (KIT.ready) return Promise.resolve(true); if (KIT.p) return KIT.p;
+    base = base || 'nhac/mau/';
+    KIT.p = (async () => {
+      const j = await (await fetch(base + 'kit.json')).json(), AC = root.OfflineAudioContext || root.webkitOfflineAudioContext, ac = new AC(1, SR, SR), out = {};
+      const dec = ab => new Promise((ok, no) => { const r = ac.decodeAudioData(ab, ok, no); if (r && r.then) r.then(ok, no); });
+      const jobs = []; for (const ins in j) for (const m of j[ins]) jobs.push(fetch(base + ins + '-' + m + '.mp3').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(dec).then(bf => { (out[ins] = out[ins] || []).push({ m, d: trimHead(bf.getChannelData(0)) }); }));
+      await Promise.all(jobs); setKit(out); return true;
+    })().catch(e => { KIT.p = null; if (root.console) console.warn('Không tải được bộ nhạc cụ thật, dùng tiếng tổng hợp', e); return false; });
+    return KIT.p;
+  }
+  const SAMP = { piano: { rel: .3, lp: 1 }, harp: { rel: .35, lp: 1 }, glock: { rel: .5 }, xylo: { rel: .12 }, marimba: { rel: .2 }, pizz: { rel: .1 }, pizzlo: { rel: .12 }, shaker: { rel: .05 }, claves: { rel: .05 } };
+  const SFB = { glock: 'bell', xylo: 'bell', marimba: 'bell', harp: 'guitar', pizz: 'guitar', pizzlo: 'guitar' }; /* khi chưa tải được mẫu */
+  function sampled(ins, m, dur, v) {
+    const set = KIT.s[ins]; let b = set[0];
+    for (const s of set) { const d1 = Math.abs(s.m - m), d0 = Math.abs(b.m - m); if (d1 < d0 || (d1 === d0 && s.m > m)) b = s; }
+    const r = Math.pow(2, (m - b.m) / 12), d = b.d, cf = SAMP[ins] || {}, rel = cf.rel || .12;
+    const n = Math.max(2, Math.min(Math.floor((d.length - 2) / r), Math.ceil((dur + rel) * SR))), o = new Float32Array(n), rs = dur * SR, rk = Math.exp(-4.6 / (rel * SR));
+    const a = cf.lp ? Math.exp(-TAU * (1400 + 11000 * v * v) / SR) : 0; let g = 1, lp = 0;
+    for (let i = 0; i < n; i++) { const p = i * r, j = p | 0, f = p - j; let s = d[j] + (d[j + 1] - d[j]) * f;
+      if (a) { lp = lp * a + s * (1 - a); s = lp; } if (i > rs) g *= rk; o[i] = s * g * v; }
+    const fo = Math.min(n, 64); for (let i = 0; i < fo; i++) o[n - 1 - i] *= i / fo;
+    return o;
+  }
 
   /* ---------------- trống, bộ gõ ---------------- */
   const DR = {};
@@ -204,8 +247,34 @@
     epic: [[[0, 8], [8, 8], [16, 6], [22, 2], [24, 8]], [[0, 6], [6, 2], [8, 8], [16, 8], [24, 8]]]
   };
 
+  /* câu nhạc chủ đề viết sẵn (dễ nhớ): mỗi câu 4 ô nhịp trên 4 hợp âm, lặp lại 2 lần (lần sau đổi ô cuối).
+     Nốt ghi [vị trí theo 1/16 ô nhịp, độ dài, bậc trong gam] — 0 = chủ âm (Đô), 7 = Đô cao, -2 = La thấp.
+     Phách mạnh luôn rơi vào nốt của hợp âm. cad: 2 ô nhịp kết (hợp âm IV – V) dẫn về hợp âm chủ cuối bài. */
+  const HOOKS = {
+    vui: [
+      { prog: [0, 5, 3, 4], A: [[[0, 2, 4], [2, 2, 4], [4, 2, 5], [6, 2, 4], [8, 4, 2], [14, 2, 0]], [[0, 3, 2], [3, 1, 1], [4, 4, 0], [10, 2, -2], [12, 4, 0]], [[0, 2, 5], [2, 2, 5], [4, 2, 7], [6, 2, 5], [8, 4, 3], [14, 2, 3]], [[0, 2, 4], [2, 2, 6], [4, 2, 8], [6, 2, 6], [8, 8, 4]]],
+        end: [[0, 2, 6], [2, 2, 8], [4, 2, 6], [6, 2, 4], [8, 4, 1], [12, 4, -1]] },
+      { prog: [0, 4, 5, 3], A: [[[0, 3, 7], [3, 3, 6], [6, 2, 4], [10, 2, 2], [12, 2, 4], [14, 2, 4]], [[0, 3, 6], [3, 3, 4], [6, 2, 1], [10, 2, 1], [12, 2, 4], [14, 2, 4]], [[0, 3, 7], [3, 3, 5], [6, 2, 2], [10, 2, 2], [12, 2, 3], [14, 2, 2]], [[0, 2, 3], [2, 2, 2], [4, 2, 3], [6, 2, 5], [8, 8, 4]]],
+        end: [[0, 2, 3], [2, 2, 5], [4, 2, 7], [6, 2, 5], [8, 4, 3], [12, 4, 4]], cadV: [[0, 2, 4], [2, 2, 6], [4, 2, 8], [6, 2, 6], [8, 4, 4], [12, 4, 1]] },
+      { prog: [0, 3, 0, 4], A: [[[0, 2, 0], [2, 2, 2], [4, 2, 4], [6, 2, 7], [8, 2, 6], [10, 2, 7], [12, 4, 4]], [[0, 2, 5], [2, 2, 3], [4, 2, 5], [6, 2, 7], [8, 4, 5], [12, 4, 3]], [[0, 2, 4], [2, 2, 2], [4, 2, 4], [6, 2, 7], [8, 2, 6], [10, 2, 4], [12, 4, 2]], [[0, 2, 1], [2, 2, 4], [4, 2, 6], [6, 2, 4], [8, 8, 1]]],
+        end: [[0, 2, 1], [2, 2, 4], [4, 2, 6], [6, 2, 8], [8, 8, 6]] },
+      { prog: [0, 4, 5, 3], A: [[[0, 2, 4], [2, 2, 4], [4, 4, 4], [8, 2, 2], [10, 2, 4], [12, 4, 5]], [[0, 2, 4], [2, 2, 4], [4, 4, 4], [8, 2, 1], [10, 2, 4], [12, 4, 6]], [[0, 2, 7], [2, 2, 7], [4, 4, 7], [8, 2, 5], [10, 2, 7], [12, 4, 9]], [[0, 2, 8], [2, 2, 7], [4, 2, 5], [6, 2, 3], [8, 8, 5]]],
+        end: [[0, 2, 8], [2, 2, 7], [4, 2, 5], [6, 2, 7], [8, 4, 8], [12, 4, 9]], cadV: [[0, 2, 8], [2, 2, 6], [4, 2, 4], [6, 2, 6], [8, 8, 8]] }
+    ],
+    nhe: [
+      { prog: [3, 4, 2, 5], A: [[[0, 6, 7], [6, 2, 5], [8, 4, 4], [12, 4, 5]], [[0, 6, 6], [6, 2, 4], [8, 8, 8]], [[0, 6, 6], [6, 2, 4], [8, 4, 2], [12, 4, 4]], [[0, 4, 7], [4, 4, 6], [8, 8, 5]]],
+        end: [[0, 4, 5], [4, 4, 7], [8, 4, 9], [12, 4, 8]], cadIV: [[0, 6, 7], [6, 2, 5], [8, 4, 4], [12, 4, 3]], cadV: [[0, 6, 6], [6, 2, 4], [8, 4, 8], [12, 4, 6]] },
+      { prog: [0, 4, 5, 3], A: [[[0, 4, 4], [4, 4, 2], [8, 6, 4], [14, 2, 5]], [[0, 4, 4], [4, 2, 1], [6, 2, 2], [8, 8, 1]], [[0, 4, 0], [4, 4, 2], [8, 6, 5], [14, 2, 4]], [[0, 4, 5], [4, 2, 3], [6, 2, 2], [8, 8, 0]]],
+        end: [[0, 4, 5], [4, 4, 7], [8, 4, 5], [12, 4, 4]], cadV: [[0, 4, 4], [4, 4, 6], [8, 8, 1]] },
+      { prog: [0, 5, 3, 4], A: [[[0, 2, 2], [2, 2, 4], [4, 8, 7], [12, 4, 6]], [[0, 8, 5], [8, 2, 4], [10, 2, 2], [12, 4, 0]], [[0, 2, 0], [2, 2, 3], [4, 8, 5], [12, 4, 4]], [[0, 8, 1], [8, 4, -1], [12, 4, 1]]],
+        end: [[0, 4, 4], [4, 4, 1], [8, 4, -1], [12, 4, 4]], cadV: [[0, 4, 4], [4, 4, 1], [8, 8, -1]] }
+    ]
+  };
+
   /* ---------------- phong cách ---------------- */
   const STYLES = {
+    vuinhon: { name: 'Vui nhộn bắt tai', bpm: [108, 120], sc: 'major', root: [62, 67], hooks: HOOKS.vui, rev: [.78, .45, .14], kit: 1, mix: { whistle: .335, pizzlo: 1.03, pizz: 2.14, uke: .785, marimba: 1.1, kick: .4, clap: 1.53, shaker: 3.67, claves: 2.19, xylo: 1.48 } },
+    nhenhang: { name: 'Nhẹ nhàng trong trẻo', bpm: [78, 90], sc: 'major', root: [60, 65], hooks: HOOKS.nhe, ext: 7, rev: [.86, .4, .3], kit: 1, mix: { harp: 3.2, pad: .8, kick: .7, clap: 4.5, shaker: 4.8, glock: 2.57 } },
     lofi: { name: 'Lofi nhẹ nhàng', bpm: [72, 86], sc: 'major', swing: .2, root: [57, 64], progs: [[[1, 7], [4, 7], [0, 9], [5, 7]], [[0, 9], [5, 7], [1, 7], [4, 7]], [[3, 9], [2, 7], [1, 7], [4, 7]]], rev: [.82, .45, .3], lp: 7800, crackle: 1 },
     piano: { name: 'Piano tâm trạng', bpm: [62, 74], sc: 'major', root: [55, 62], progs: [[[5, 5], [3, 9], [0, 5], [4, 5]], [[0, 9], [4, 5], [5, 7], [3, 9]], [[5, 7], [4, 5], [3, 9], [4, 5]]], rev: [.88, .35, .42] },
     banhang: { name: 'Bán hàng sôi động', bpm: [118, 126], sc: 'major', root: [57, 62], progs: [[[0, 5], [4, 5], [5, 5], [3, 5]], [[5, 5], [3, 5], [0, 5], [4, 5]]], rev: [.78, .4, .18], side: 1 },
@@ -257,12 +326,18 @@
     const st = STYLES[opt.style] || STYLES.lofi, D = Math.max(3, opt.dur || 30), N = Math.ceil(D * SR), R = rng((opt.seed || 1) * 2654435761);
     const fit = fitTempo(st, D, opt.cuts, R), bpm = fit.bpm, b = 60 / bpm, bar = 4 * b, ph = fit.ph;
     let K = Math.floor((D - 1.4 - ph) / bar); if (K < 1) K = 1; const F = ph + K * bar;
-    const sc = SC[st.sc], root = st.root[0] + ((R() * (st.root[1] - st.root[0] + 1)) | 0), prog = st.progs[(R() * st.progs.length) | 0];
-    const chordAt = k => { if (k >= K) return chordOf(root, sc, 0, st.sc === 'minor' ? 5 : 9); const p = prog[(((k - K) % prog.length) + prog.length) % prog.length]; return chordOf(root, sc, p[0], p[1]); };
-    const degAt = k => k >= K ? 0 : prog[(((k - K) % prog.length) + prog.length) % prog.length][0];
+    const sc = SC[st.sc], root = st.root[0] + ((R() * (st.root[1] - st.root[0] + 1)) | 0), HK = st.hooks ? st.hooks[(R() * st.hooks.length) | 0] : null, prog = HK ? null : st.progs[(R() * st.progs.length) | 0];
+    /* phong cách có câu chủ đề: hợp âm đi theo câu nhạc, 2 ô cuối là IV – V để kết tròn về hợp âm chủ */
+    let mStart = 0; const hb = k => (((k - mStart) % 8) + 8) % 8, cadOn = k => HK && K - mStart >= 4 && k >= K - 2 && k < K;
+    const hookDeg = k => cadOn(k) ? (k === K - 2 ? 3 : 4) : HK.prog[hb(k) % 4];
+    const hookBar = k => { if (cadOn(k)) return k === K - 2 ? (HK.cadIV || HK.A[HK.prog.indexOf(3)]) : (HK.cadV || (HK.prog[3] === 4 ? HK.end : HK.A[HK.prog.indexOf(4)])); const h = hb(k); return h === 7 ? HK.end : HK.A[h % 4]; };
+    const degM = d => root + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
+    const chordAt = k => { if (HK) return chordOf(root, sc, k >= K ? 0 : hookDeg(k), st.ext || 5); if (k >= K) return chordOf(root, sc, 0, st.sc === 'minor' ? 5 : 9); const p = prog[(((k - K) % prog.length) + prog.length) % prog.length]; return chordOf(root, sc, p[0], p[1]); };
+    const degAt = k => k >= K ? 0 : HK ? hookDeg(k) : prog[(((k - K) % prog.length) + prog.length) % prog.length][0];
     const swing = st.swing || 0;
     const T = (k, beat) => { const e = beat * 2, i = Math.floor(e + 1e-6), odd = i % 2 === 1 && Math.abs(e - i) < 1e-6; return ph + (k * 4 + beat) * b + (odd ? swing * b / 2 : 0); };
-    const intro = K >= 7 ? (st === STYLES.piano ? 2 : 1) : 0, Bs = K >= 6 ? Math.max(intro + 2, Math.round(K * .5)) : K, fillBar = K >= 4 ? K - 1 : -1;
+    const intro = HK ? (K >= 4 && st !== STYLES.vuinhon ? 1 : 0) : K >= 7 ? (st === STYLES.piano ? 2 : 1) : 0, fillBar = K >= 4 ? K - 1 : -1;
+    if (HK) mStart = intro; const hl = K - mStart, Bs = HK ? (hl >= 12 ? mStart + 8 : hl >= 7 ? mStart + 4 : hl >= 4 ? mStart + 2 : K) : K >= 6 ? Math.max(intro + 2, Math.round(K * .5)) : K;
     const E = []; /* sự kiện nốt */
     const add = (ins, m, t, dur, v, o) => { if (t < 0 || t > D) return; E.push(Object.assign({ ins, m, t: t + (R() - .5) * .008, dur, v: v * (.92 + R() * .16) }, o || {})); };
     const hit = (dr, t, v, o) => { if (t < 0 || t > D) return; E.push(Object.assign({ dr, t: t + (R() - .5) * .004, v: v * (.9 + R() * .2) }, o || {})); };
@@ -271,9 +346,36 @@
     const bassN = k => { let m = root + sc[degAt(k)] - 24; while (m > 47) m -= 12; while (m < 36) m += 12; return m; };
     const S = opt.style in STYLES ? opt.style : 'lofi';
 
+    let prevU = null;
     for (let k = 0; k < K; k++) {
       const v = vc(k), bn = bassN(k), sec = k < intro ? 0 : k < Bs ? 1 : 2, en = [.55, .8, 1][sec];
-      if (S === 'lofi') {
+      if (S === 'vuinhon') {
+        const B = sec === 2;
+        /* cello gảy "bùm" phách 1, 3 – violin gảy "chát" phách 2, 4 (kiểu nhạc nấu ăn tinh nghịch) */
+        add('pizzlo', bn, T(k, 0), .9 * b, .95, { pan: -.12, rev: .08 }); add('pizzlo', bn + 7 > 52 ? bn - 5 : bn + 7, T(k, 2), .9 * b, .8, { pan: -.12, rev: .08 });
+        if (B) add('pizzlo', bn + 12, T(k, 3.5), .4 * b, .45, { pan: -.12, rev: .08 });
+        for (const bt of [1, 3]) for (const m of v) add('pizz', m, T(k, bt), .45 * b, (B ? .36 : .46) * en, { pan: (m - 62) / 18, rev: .12 });
+        if (B) { /* ukulele quạt chả + marimba nảy phách lẻ */
+          const cv = voice(chordAt(k), 67, prevU); prevU = cv; const uk = [cv[0], cv[1], cv[2], cv[0] + 12];
+          for (const [bt, dir] of [[0, 1], [1, 1], [1.5, -1], [2.5, -1], [3, 1], [3.5, -1]]) { const ord = dir > 0 ? uk : uk.slice().reverse();
+            ord.forEach((m, j) => add('uke', m, T(k, bt) + j * .01, .8 * b, (dir > 0 ? .42 : .28) * (1 - j * .05), { pan: .3, rev: .12 })); }
+          const mv = voice(chordAt(k), 76, null); [mv[1], mv[2], mv[1], mv[0] + 12].forEach((m, e) => add('marimba', m, T(k, e + .5), .4 * b, .3, { pan: -.35, rev: .15 }));
+          for (const bt of [1, 3]) hit('clap', T(k, bt), .5, { rev: .22, pan: -.05 }); }
+        if (sec > 0) { for (const bt of B ? [0, 2, 2.5] : [0, 2]) { hit('kick', T(k, bt), B ? (bt === 2.5 ? .45 : .7) : .5, { x: { hi: 85, dec: 11, click: .08 }, lp: 3000 }); kicks.push(T(k, bt)); }
+          if (!B) for (const bt of [1.5, 3.5]) add('claves', 1, T(k, bt), .2, .33, { pan: -.3, rev: .1 }); }
+        for (let e = 0; e < 8; e++) add('shaker', 1 + ((e + k) % 4), T(k, e / 2), .2, (e % 2 ? .5 : .32) * en, { pan: .38 });
+      } else if (S === 'nhenhang') {
+        const B = sec === 2, lb = bn < 43 ? bn + 12 : bn, arp = [lb, lb + 7, v[0], v[1], v[2], v[1], v[0], lb + 7];
+        for (let e = 0; e < 8; e++) add('piano', arp[e], T(k, e / 2), (e === 0 ? 3.9 : 1.6) * b, (e === 0 ? .42 : .26) * (B ? 1 : .9), { pan: -.18 + e * .03, rev: .4 });
+        if (k === 0 || (k === Bs && Bs < K)) { /* đàn hạc lướt lên mở đoạn */
+          const hv = voice(chordAt(k), 64, null), gl = []; for (let o = -12; o <= 12; o += 12) for (const m of hv) gl.push(m + o); gl.sort((x, y) => x - y);
+          const t0 = k === 0 ? T(0, 0) : T(k, 0) - b * 1.5, st2 = (k === 0 ? b * 2 : b * 1.5) / gl.length; gl.forEach((m, j) => add('harp', m, t0 + j * st2, 2.2 * b, .3 + .25 * j / gl.length, { pan: -.3 + .6 * j / gl.length, rev: .5 })); }
+        if (B) { const hv = voice(chordAt(k), 74, null); for (let e = 0; e < 4; e++) add('harp', hv[e % hv.length], T(k, e + .5), 1.4 * b, .26, { pan: .35, rev: .45 });
+          for (const m of v) add('pad', m, T(k, 0), 4 * b, .2, { rev: .5 });
+          for (const bt of [0, 2.5]) { hit('kick', T(k, bt), bt ? .3 : .45, { x: { hi: 60, dec: 12, click: .03 }, lp: 1500 }); kicks.push(T(k, bt)); }
+          for (const bt of [1, 3]) hit('clap', T(k, bt), .24, { rev: .35, lp: 3800 });
+          for (let e = 0; e < 8; e++) add('shaker', 1 + ((e + k) % 4), T(k, e / 2), .2, e % 2 ? .3 : .2, { pan: .35 }); }
+      } else if (S === 'lofi') {
         for (const [bt, dl] of [[0, 2.4], [2.5, 1.6]]) for (const m of v) add('epiano', m, T(k, bt), dl * b, .5 * en, { pan: (m - 62) / 30, rev: .3 });
         if (sec > 0) { add('sub', bn, T(k, 0), 1.6 * b, .8); add('sub', bn + (k % 2 ? 7 : 0), T(k, 2.5), 1.2 * b, .65); }
         if (sec > 0) { for (const bt of [0, 2.5]) { hit('kick', T(k, bt), .62, { x: { hi: 70, dec: 10, click: .05 }, lp: 2500 }); kicks.push(T(k, bt)); }
@@ -322,16 +424,34 @@
       if (k === fillBar && S === 'acoustic') for (const bt of [3, 3.25, 3.5, 3.75]) hit('clap', T(k, bt), .4);
     }
     /* giai điệu */
-    const MEL = { lofi: ['epiano', 'lofi', .55, 72, 84], piano: ['piano', 'slow', .85, 71, 86], banhang: ['lead', 'hook', 1, 69, 84], congnghe: ['bell', 'sparse', .8, 74, 88], acoustic: ['bell', 'happy', .9, 76, 91], dienanh: ['strings', 'epic', 1, 67, 82] }[S];
-    const mStart = S === 'piano' ? intro + 1 : S === 'lofi' || S === 'dienanh' ? Bs : Math.max(intro, Math.min(Bs, intro + 2));
-    if (K - mStart >= 2) for (const n of melody(R, K, chordAt, sc, root, MEL[3], MEL[4], RHY[MEL[1]], mStart, K, MEL[2]))
-      add(MEL[0], n.m, T(n.bar, n.step / 4), n.len / 4 * b * (MEL[0] === 'lead' ? .9 : 1.1), n.v * ({ lead: .55, bell: .5, piano: .55, epiano: .45, strings: .45 }[MEL[0]]), { rev: .35, pan: .1, dly: S === 'congnghe' ? 1 : 0 });
+    const ring = D - F, fv = voice(chordAt(K), opt.center || 62, prevV), fb = bassN(K), gOct = root + 12 >= 76 ? 12 : 24;
+    if (HK) {
+      for (let k = mStart; k < K; k++) { const fill = S === 'vuinhon' && k === Bs - 1 && Bs < K, inB = k >= Bs;
+        for (const [s0, ln, d] of hookBar(k)) { if (fill && s0 >= 12) continue; const m = degM(d), t = T(k, s0 / 4), L = ln / 4 * b, vv = s0 % 8 === 0 ? .85 : s0 % 4 === 0 ? .76 : .66;
+          if (S === 'vuinhon') { if (!inB) add('glock', m + gOct, t, Math.max(L, .45), vv * .8, { pan: .15, rev: .25 });
+            else { add('whistle', m + 12, t, L * .9, vv * .9, { rev: .3, dly: 1 }); add('glock', m + gOct, t, Math.max(L, .45), vv * .42, { pan: .25, rev: .3 }); } }
+          else { add('piano', m + 12, t, L * 1.05 + .12, vv * (inB ? .86 : .8), { pan: .12, rev: .45 }); if (inB && s0 % 4 === 0) add('glock', m + 24, t, .9, vv * .22, { pan: .3, rev: .5 }); } }
+        if (fill) [4, 5, 6, 7].forEach((d, j) => add('xylo', degM(d) + 12, T(k, 3 + j / 4), .3, .5 + j * .08, { pan: -.2 + j * .1, rev: .2 })); }
+    } else {
+      const MEL = { lofi: ['epiano', 'lofi', .55, 72, 84], piano: ['piano', 'slow', .85, 71, 86], banhang: ['lead', 'hook', 1, 69, 84], congnghe: ['bell', 'sparse', .8, 74, 88], acoustic: ['bell', 'happy', .9, 76, 91], dienanh: ['strings', 'epic', 1, 67, 82] }[S];
+      const ms = S === 'piano' ? intro + 1 : S === 'lofi' || S === 'dienanh' ? Bs : Math.max(intro, Math.min(Bs, intro + 2));
+      if (K - ms >= 2) for (const n of melody(R, K, chordAt, sc, root, MEL[3], MEL[4], RHY[MEL[1]], ms, K, MEL[2]))
+        add(MEL[0], n.m, T(n.bar, n.step / 4), n.len / 4 * b * (MEL[0] === 'lead' ? .9 : 1.1), n.v * ({ lead: .55, bell: .5, piano: .55, epiano: .45, strings: .45 }[MEL[0]]), { rev: .35, pan: .1, dly: S === 'congnghe' ? 1 : 0 });
+    }
     /* hợp âm kết: ngân tới hết video */
-    const ring = D - F, fv = voice(chordAt(K), opt.center || 62, prevV), fb = bassN(K);
-    const FIN = { lofi: 'epiano', piano: 'piano', banhang: 'synpluck', congnghe: 'bell', acoustic: 'guitar', dienanh: 'strings' }[S];
-    fv.forEach((m, j) => add(FIN, m, F + (S === 'acoustic' ? j * .02 : 0), ring, .55, { rev: .45, pan: (m - 62) / 30 }));
+    if (S === 'vuinhon') { const cv = voice(chordAt(K), 67, prevU), uk = [cv[0], cv[1], cv[2], cv[0] + 12];
+      uk.forEach((m, j) => add('uke', m, F + j * .018, ring, .55, { pan: .25, rev: .2 })); add('pizzlo', fb, F, ring * .7, 1, { rev: .1 }); add('pizz', fb + 24, F, ring * .5, .5, { rev: .15 });
+      add('glock', degM(7) + gOct, F, ring, .7, { pan: .2, rev: .35 }); add('glock', degM(4) + gOct, F + .07, ring, .45, { pan: .3, rev: .35 });
+      add('xylo', degM(4) + 12, F - b / 2, .3, .6, { pan: -.15, rev: .2 }); add('xylo', degM(7) + 12, F, .6, .8, { pan: -.1, rev: .2 });
+      hit('kick', F, .8, { x: { hi: 85, dec: 9, click: .1 }, lp: 3000 }); hit('clap', F, .55, { rev: .35 }); }
+    else if (S === 'nhenhang') { fv.forEach(m => add('piano', m, F, ring, .45, { rev: .5 })); add('piano', fb < 43 ? fb + 12 : fb, F, ring, .5, { rev: .45 }); add('piano', degM(7) + 12, F, ring, .45, { rev: .5, pan: .1 });
+      const hv = voice(chordAt(K), 70, null), hs = []; for (const o of [0, 12]) for (const m of hv) hs.push(m + o); hs.sort((x, y) => x - y);
+      hs.forEach((m, j) => add('harp', m, F + j * b / 6, ring, .32, { pan: -.3 + .6 * j / hs.length, rev: .5 })); add('glock', degM(7) + 24, F + b, ring, .3, { pan: .25, rev: .55 });
+      fv.forEach(m => add('pad', m, F, ring, .22, { rev: .5 })); }
+    else { const FIN = { lofi: 'epiano', piano: 'piano', banhang: 'synpluck', congnghe: 'bell', acoustic: 'guitar', dienanh: 'strings' }[S];
+      fv.forEach((m, j) => add(FIN, m, F + (S === 'acoustic' ? j * .02 : 0), ring, .55, { rev: .45, pan: (m - 62) / 30 })); }
     if (S === 'piano') add('piano', fb - 12 < 30 ? fb : fb - 12, F, ring, .5, { rev: .45 });
-    if (S !== 'piano' && S !== 'acoustic') add('sub', fb, F, ring * .7, .6);
+    if (S !== 'piano' && S !== 'acoustic' && !HK) add('sub', fb, F, ring * .7, .6);
     if (S === 'banhang' || S === 'congnghe' || S === 'piano' || S === 'lofi' || S === 'dienanh') fv.forEach(m => add('pad', m, F, ring, S === 'piano' ? .4 : .3, { rev: .5 }));
     if (S === 'banhang') { hit('crash', F, .75, { rev: .3 }); hit('kick', F, .9, { x: { hi: 120, dec: 6, drive: 1.6 } }); }
     if (S === 'dienanh') hit('boom', F, 1, { rev: .4 });
@@ -342,6 +462,8 @@
     const mL = new Float32Array(N), mR = new Float32Array(N), sL = new Float32Array(N), sR = new Float32Array(N), vL = new Float32Array(N), vR = new Float32Array(N), dL = new Float32Array(N), dR = new Float32Array(N);
     const cache = new Map(), GAIN = { epiano: .9, piano: 1.2, guitar: .7, synpluck: .8, bell: .75, lead: .8, pad: 1, strings: 1, stac: 1.1, sub: 1, sawbass: .9 };
     const DG = { kick: 1, snare: .8, clap: .7, hat: .45, shaker: .5, rim: .6, taiko: 1, crash: .55, boom: 1, revcym: .8 };
+    const SG = { piano: 3.6, glock: 1.6, xylo: .5, marimba: .5, harp: .5, pizz: .5, pizzlo: .5, shaker: .5, claves: .5 };
+    Object.assign(GAIN, { whistle: 1, uke: .7 });
     function put(sig, t, g, pan, rv, side, dly, lp) {
       const i0 = Math.round(t * SR), isS = sig.L !== undefined, len = isS ? sig.L.length : sig.length, gl = Math.cos((clamp(pan || 0, -1, 1) + 1) * Math.PI / 4) * g * 1.414, gr = Math.sin((clamp(pan || 0, -1, 1) + 1) * Math.PI / 4) * g * 1.414;
       const TL = side ? sL : mL, TR = side ? sR : mR;
@@ -349,11 +471,15 @@
         TL[j] += a * gl; TR[j] += c * gr; if (rv) { vL[j] += a * gl * rv; vR[j] += c * gr * rv; } if (dly) { dL[j] += a * gl * .5; dR[j] += c * gr * .5; } }
     }
     for (const e of E) {
+      if (e.dr && opt.only && !opt.only.includes(e.dr)) continue;
       if (e.dr) { const key = e.dr + JSON.stringify(e.x || 0) + (e.lp || 0); let s = cache.get(key); if (!s) { s = DR[e.dr](1, e.x); if (e.lp) biquad('lp', e.lp, .7)(s); cache.set(key, s); }
-        put(s, e.t, e.v * DG[e.dr], e.pan || 0, e.rev || 0, false, false); continue; }
-      const dq = Math.round(e.dur * 16) / 16, vq = Math.round(e.v * 10) / 10, key = e.ins + '|' + e.m + '|' + dq + '|' + vq + JSON.stringify(e.x || 0);
-      let s = cache.get(key); if (!s) { s = INS[e.ins](mtof(e.m), Math.max(.05, dq), Math.max(.05, vq), e.x); cache.set(key, s); if (cache.size > 900) cache.delete(cache.keys().next().value); }
-      put(s, e.t, (GAIN[e.ins] || 1) * (e.v / Math.max(.05, vq)), e.pan || 0, e.rev || 0, !!(e.side && st.side), !!e.dly);
+        put(s, e.t, e.v * DG[e.dr] * ((st.mix && st.mix[e.dr]) || 1), e.pan || 0, e.rev || 0, false, false); continue; }
+      const sk = e.ins === 'bell' && KIT.s.glock && !HK ? 'glock' : KIT.s[e.ins] ? e.ins : null, fb2 = SFB[e.ins], ins = sk || (INS[e.ins] ? e.ins : fb2);
+      if (!sk && !INS[e.ins]) { if (e.ins === 'shaker' || e.ins === 'claves') { const k2 = e.ins === 'shaker' ? 'shaker' : 'rim'; let s = cache.get(k2); if (!s) { s = DR[k2](1); cache.set(k2, s); } put(s, e.t, e.v * DG[k2], e.pan || 0, e.rev || 0, false, false); } if (!ins) continue; }
+      if (opt.only && !opt.only.includes(e.ins)) continue;
+      const dq = Math.round(e.dur * 16) / 16, vq = Math.round(e.v * 10) / 10, key = (sk ? 'S:' + sk : ins) + '|' + e.m + '|' + dq + '|' + vq + JSON.stringify(e.x || 0);
+      let s = cache.get(key); if (!s) { s = sk ? sampled(sk, e.m, Math.max(.05, dq), Math.max(.05, vq)) : INS[ins](mtof(e.m), Math.max(.05, dq), Math.max(.05, vq), e.x); cache.set(key, s); if (cache.size > 900) cache.delete(cache.keys().next().value); }
+      put(s, e.t, (sk ? SG[sk] : GAIN[ins] || 1) * (e.v / Math.max(.05, vq)) * ((st.mix && st.mix[e.ins]) || 1), e.pan || 0, e.rev || 0, !!(e.side && st.side), !!e.dly);
     }
     /* nén theo trống (nhạc "thở" theo nhịp) */
     if (st.side) { const env = new Float32Array(N).fill(1), rl = .16 * SR, dp = .55 * st.side;
@@ -366,6 +492,7 @@
     if (st.crackle) { const nz = noiseGen(4242); const h = new Float32Array(N); for (let i = 0; i < N; i++) { h[i] = nz() * .006; if (nz() > .9993) h[i] += nz() * .2; } biquad('bp', 2500, .5)(h); for (let i = 0; i < N; i++) { mL[i] += h[i]; mR[i] += h[i]; } }
     biquad('hp', 32, .7)(mL); biquad('hp', 32, .7)(mR);
     if (st.lp) { biquad('lp', st.lp, .6)(mL); biquad('lp', st.lp, .6)(mR); }
+    if (opt.raw) return { sr: SR, L: mL, R: mR, rms: loud(mL, mR) };
     const lv = loud(mL, mR), gn = lv > 0 ? Math.min(12, .14 / lv) : 1; for (let i = 0; i < N; i++) { mL[i] *= gn; mR[i] *= gn; }
     limit(mL, mR, .89);
     const fo = Math.round(Math.min(.5, ring * .3) * SR); for (let i = 0; i < fo; i++) { const g = Math.pow(i / fo, 1.5); mL[N - 1 - i] *= g; mR[N - 1 - i] *= g; }
@@ -425,5 +552,5 @@
     let o = 44; for (let i = 0; i < n; i++) { v.setInt16(o, clamp(L[i], -1, 1) * 32767, true); o += 2; if (ch === 2) { v.setInt16(o, clamp(R[i], -1, 1) * 32767, true); o += 2; } }
     return buf;
   }
-  root.NhacAI = { render, sfx, wav, limit, styles: Object.keys(STYLES).map(k => ({ id: k, name: STYLES[k].name, bpm: STYLES[k].bpm })), SR };
+  root.NhacAI = { render, sfx, wav, limit, loadKit, setKit, kitReady: () => KIT.ready, styles: Object.keys(STYLES).map(k => ({ id: k, name: STYLES[k].name, bpm: STYLES[k].bpm, kit: !!STYLES[k].kit })), SR };
 })(typeof window !== 'undefined' ? window : globalThis);

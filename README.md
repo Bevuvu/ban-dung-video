@@ -5,6 +5,9 @@ App dựng video ngắn 20–60 giây ngay trên điện thoại và máy tính:
 Mở app: https://bevuvu.github.io/ban-dung-video/
 
 ## Có gì mới (12/2026)
+- **Mẫu “Ăn gì quay đó” – bỏ clip vào là ra**: chọn các clip nấu ăn quay trong ngày → chọn mẫu → gõ tên món. App tự xếp clip theo giờ quay, bỏ đoạn đứng yên, tăng tốc vừa phải, mở bằng món đã xong kèm tên món, chuyển cảnh mượt, kết “Ăn thôi! 😋”, rất ít chữ, không lồng tiếng.
+- **Nhạc nền bằng đàn thật**: thêm kiểu **Vui nhộn bắt tai** (violin/cello gảy, chuông glockenspiel, ukulele, huýt sáo, marimba) và **Nhẹ nhàng trong trẻo** (piano thật, đàn hạc). Câu nhạc chủ đề viết sẵn, lặp lại dễ nhớ; kết tròn về hợp âm chủ đúng lúc video hết. Kiểu Piano tâm trạng cũng dùng tiếng piano thật.
+- **Nhạc tự nhỏ lại chỗ có tiếng nấu** (xèo xèo, dao thớt, đổ sốt…) và **tự cân tiếng gốc** các clip to đều, không chói — bật/tắt ở mục Âm thanh.
 - **Chuyển cảnh mượt bằng card đồ họa**: 11 kiểu (hòa tan, hòa mờ, lia máy có nhòe chuyển động, trượt, phóng vào, phóng xuyên, quét, mở tròn, lóe sáng phim, nhiễu số…). Cảnh sau chạy liên tục trong lúc chuyển, không còn đứng hình; tiếng hai cảnh đan chéo nhau.
 - **Tự chọn chuyển cảnh theo nội dung**: máy quay lia hướng nào thì chuyển cảnh lia theo hướng đó; hai cảnh khác hẳn nhau thì hòa mờ; cảnh sáng bừng thì lóe sáng phim.
 - **Nhạc nền tự sáng tác** (6 kiểu: lofi, piano tâm trạng, bán hàng sôi động, công nghệ, vui tươi mộc mạc, điện ảnh): viết đúng độ dài video, phách rơi vào chỗ chuyển cảnh, hợp âm cuối ngân đúng lúc video hết. Không dùng nhạc của ai nên không lo bản quyền.
@@ -34,4 +37,5 @@ Trong ô **Lồng tiếng AI** bấm **🎙 Phòng thu giọng của anh**, thu 
 - Giọng đọc: Piper (rhasspy/piper-voices, giọng vi_VN vais1000, CC BY 4.0), chạy bằng ONNX Runtime Web (MIT) và piper-phonemize/espeak-ng (GPL-3.0).
 - Xuất video: [Mediabunny](https://mediabunny.dev) (MPL-2.0), `lib/mediabunny.min.js`; bộ mã hóa AAC dự phòng `@mediabunny/aac-encoder` (MPL-2.0, dùng FFmpeg LGPL — xem `lib/licenses-aac-encoder/`).
 - Chuyển cảnh, nhạc nền, hiệu ứng âm thanh: tự viết trong `chuyencanh.js`, `nhac.js` — dùng tự do trong video.
+- Tiếng đàn thật trong `nhac/mau/` (piano, đàn hạc, glockenspiel, marimba, xylophone, violin/cello gảy, shaker, claves): trích từ [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) của Versilian Studios, giấy phép **CC0 1.0** (dùng tự do kể cả thương mại, không cần ghi công). Đã cắt ngắn, lọc ù và nén MP3.
 - Nhạc nhẹ có sẵn: tự tạo, dùng tự do trong video.

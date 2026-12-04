@@ -1,0 +1,5 @@
+Các file âm thanh trong thư mục này được trích từ VSCO 2 Community Edition
+(Versilian Studios Chamber Orchestra 2 – Community Edition), https://github.com/sgossner/VSCO-2-CE
+Giấy phép: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/
+Đã chỉnh: lấy một số nốt, cắt ngắn, lọc tiếng ù tần số thấp, chuẩn mức, đổi sang MP3 đơn kênh.
+Tên file: <nhạc cụ>-<số nốt MIDI theo cao độ thật>.mp3
