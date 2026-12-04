@@ -1080,13 +1080,18 @@ async function motionOf(m,onProg){if(m.mot!==undefined)return m.mot;if(m.kind!==
  if(el.readyState<2){m.mot=null;return null}
  const W=48,H=Math.max(12,Math.round(48*m.h/m.w)),cn=document.createElement('canvas');cn.width=W;cn.height=H;const x=cn.getContext('2d',{willReadFrequently:true});
  const dt=Math.max(.25,m.dur/160),a=[],dxs=[],dys=[],yl=[],g4=[],hd=[];let prev=null,ph=null,i=0;
- for(let t=0;t<m.dur-.05;t+=dt,i++){await seekTo(el,t);try{x.drawImage(el,0,0,W,H)}catch(e){}const px=x.getImageData(0,0,W,H).data,gr=new Float32Array(W*H);for(let k=0;k<W*H;k++)gr[k]=px[k*4]*.3+px[k*4+1]*.59+px[k*4+2]*.11;
+ /* giải mã tuần tự bằng Mediabunny (nhanh, không sót khung); máy không hỗ trợ thì tua thẻ video như cũ */
+ const times=[];for(let t=0;t<m.dur-.05;t+=dt)times.push(t);let sink=null,it=null;
+ try{if(m.blob&&window.VideoDecoder){const M=await mbLoad(),inp=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(m.blob)}),tr=await inp.getPrimaryVideoTrack();if(tr&&await tr.canDecode()){sink=new M.CanvasSink(tr,{width:W,height:H,fit:'fill',poolSize:2});it=sink.canvasesAtTimestamps(times)}}}catch(e){sink=null;it=null}
+ const pull=async t=>{if(it){const r=await it.next();if(r&&r.value&&r.value.canvas){x.drawImage(r.value.canvas,0,0,W,H);return}}await seekTo(el,t);try{x.drawImage(el,0,0,W,H)}catch(e){}};
+ for(const t of times){await pull(t);i++;const px=x.getImageData(0,0,W,H).data,gr=new Float32Array(W*H);for(let k=0;k<W*H;k++)gr[k]=px[k*4]*.3+px[k*4+1]*.59+px[k*4+2]*.11;
   let q=0;if(prev){for(let k=0;k<gr.length;k++)q+=Math.abs(gr[k]-prev[k]);q/=gr.length}a.push(q);
   const hs=new Float32Array(64);for(let k=0;k<W*H;k++)hs[(px[k*4]>>6)*16+(px[k*4+1]>>6)*4+(px[k*4+2]>>6)]+=1/(W*H);let hq=0;if(ph){for(let k=0;k<64;k++)hq+=Math.abs(hs[k]-ph[k]);hq/=2}hd.push(hq);ph=hs;
   const sh=prev?shiftOf(prev,gr,W,H):[0,0];dxs.push(+(sh[0]/W/dt).toFixed(3));dys.push(+(sh[1]/H/dt).toFixed(3));g4.push(grid4(gr,W,H));yl.push(Math.round(g4[g4.length-1].reduce((s2,v2)=>s2+v2,0)/16));
   prev=gr;if(onProg&&i%12===0)onProg(t/m.dur)}
+ if(it)try{it.return()}catch(e){}
  const so=[...a].sort((p,q)=>p-q),med=so[Math.floor(so.length/2)]||0,cuts=[];
- const grab=async t=>{await seekTo(el,t);try{x.drawImage(el,0,0,W,H)}catch(e){}const px=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(let k=0;k<W*H;k++)g[k]=px[k*4]*.3+px[k*4+1]*.59+px[k*4+2]*.11;return g};
+ const grab=async t=>{let ok=false;if(sink)try{const w=await sink.getCanvas(t);if(w&&w.canvas){x.drawImage(w.canvas,0,0,W,H);ok=true}}catch(e){}if(!ok){await seekTo(el,t);try{x.drawImage(el,0,0,W,H)}catch(e){}}const px=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(let k=0;k<W*H;k++)g[k]=px[k*4]*.3+px[k*4+1]*.59+px[k*4+2]*.11;return g};
  const df=(p,q)=>{let s=0;for(let k=0;k<p.length;k++)s+=Math.abs(p[k]-q[k]);return s/p.length};
  const hso=[...hd].sort((p,q)=>p-q),hmed=hso[Math.floor(hso.length/2)]||0;
  /* chỗ cắt cảnh: điểm ảnh đổi đột ngột, HOẶC bảng màu đổi hẳn (cảnh đảo chảo, rót nước chuyển động nhiều vẫn giữ bảng màu nên không bị nhầm) */
