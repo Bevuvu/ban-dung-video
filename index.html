@@ -32,6 +32,12 @@ h1{font-size:20px;font-weight:800;margin:0 auto 0 0;display:flex;align-items:cen
 .b.dan{color:var(--rec)}
 .b.sm{min-height:36px;padding:0 11px;font-size:14px}
 .b.on{border-color:var(--vid);background:color-mix(in srgb,var(--vid) 18%,var(--pn2))}
+.b[aria-pressed=true]{border-color:var(--vid);background:color-mix(in srgb,var(--vid) 18%,var(--pn2))}
+.musbox{border:1px solid var(--ln,#333);border-radius:10px;padding:10px;margin-bottom:10px}
+.gdlg{width:min(720px,96vw);max-height:92vh;overflow:auto;border:1px solid var(--ln);border-radius:14px;background:var(--pn);color:var(--ink);padding:16px}.gdlg::backdrop{background:#000a}
+.gdlg h3{margin:16px 0 6px;font-size:15px}.gdlg .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gbar{height:8px;border-radius:5px;background:var(--pn2);overflow:hidden}.gbar i{display:block;height:100%;background:var(--vid);width:0}
+.gcard{border:1px solid var(--ln);border-radius:12px;padding:12px;margin:10px 0;background:var(--pn2)}.gtext{font-size:22px;line-height:1.45;margin:10px 0;font-weight:600}
+.gmeter{height:10px;border-radius:5px;background:var(--pn);overflow:hidden;margin-bottom:10px}.gmeter i{display:block;height:100%;width:0;transition:width .05s}.gtk{border-bottom:1px solid var(--ln);padding:4px 0}
 .grp{display:flex;gap:6px}
 .asp{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
 select,input[type=number],input[type=text],textarea{background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:16px;min-height:42px;width:100%}
@@ -248,6 +254,8 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
    <div class="f"><span>Độ dài mong muốn</span><div class="seg" role="group" aria-label="Độ dài video"><button class="b sm" data-act="vlen" data-v="20">20 giây</button><button class="b sm" data-act="vlen" data-v="30">30 giây</button><button class="b sm" data-act="vlen" data-v="45">45 giây</button><button class="b sm" data-act="vlen" data-v="0">Giữ hết</button></div></div>
    <div class="f"><span>Nhịp video</span><div class="seg" role="group" aria-label="Nhịp video"><button class="b sm" data-act="tempo" data-v="cham">Chậm rãi</button><button class="b sm" data-act="tempo" data-v="vua">Vừa</button><button class="b sm" data-act="tempo" data-v="nhanh">Nhanh</button></div></div>
    <label class="chk"><input type="checkbox" id="tplSplit" checked>Tự tách video theo từng cảnh (cảnh quay liền quá dài được chia đôi ở chỗ tay nghỉ) trước khi áp mẫu</label>
+   <label class="chk"><input type="checkbox" data-p="autoTr">Chuyển cảnh tự chọn theo nội dung từng cảnh (thay kiểu cố định của mẫu)</label>
+   <label class="chk"><input type="checkbox" data-p="autoSfx">Tự thêm tiếng vút, bùm khớp từng chuyển cảnh</label>
    <p class="hint">Mẫu không chặt ngang động tác: cảnh dài được tăng tốc vừa phải, đoạn đứng yên đầu và cuối cảnh được bỏ, cảnh quá ngắn được làm chậm lại.</p>
    <button class="b sm" data-act="unTpl">Gỡ mẫu đang dùng</button>
    <p class="hint" id="tplVer"></p>
@@ -282,6 +290,8 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
      <div class="trg" id="trGrid"></div>
      <label class="f"><span>Độ dài chuyển cảnh</span><input type="range" min=".2" max="1.5" step=".05" data-p="tDur" data-fmt="s"><output></output></label>
      <button class="b sm" data-act="transAll">Áp chuyển cảnh này cho mọi clip</button>
+     <button class="b sm pri" data-act="transAuto">✨ Tự chọn hợp từng cảnh (cả video)</button>
+     <p class="hint">Tự chọn: máy quay lia sang đâu thì chuyển cảnh lia theo hướng đó, hai cảnh khác hẳn nhau thì hòa mờ, cảnh sáng bừng thì lóe sáng phim. Cảnh sau luôn chạy liên tục, không đứng hình.</p>
     </div>
     <fieldset data-k="image"><button class="b" data-act="applyAll">Áp khung, chuyển động, hiệu ứng, thời lượng này cho mọi ảnh</button></fieldset>
    </div>
@@ -335,6 +345,8 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
    <div class="stk aibox">
  <span class="lbl">Lồng tiếng AI, ghép thẳng vào video</span>
  <label class="f"><span>Lời đọc, mỗi dòng một câu. Để trống thì đọc theo chữ của từng bước trên video.</span><textarea id="aiText" rows="4" placeholder="Hôm nay mình pha ly cà phê mật ong cho chiều mưa."></textarea></label>
+ <label class="f"><span>Giọng đọc</span><select class="vEng" aria-label="Chọn giọng đọc"></select></label>
+ <button class="b sm" data-act="voiceLab">🎙 Phòng thu giọng của anh</button>
  <label class="f"><span>Tốc độ đọc</span><select id="aiRate"><option value=".9">Chậm</option><option value="1" selected>Vừa</option><option value="1.12">Nhanh</option></select></label>
  <label class="chk"><input type="checkbox" id="aiSub" checked>Thêm phụ đề theo lời đọc</label>
  <button class="b pri" data-act="aiVoice" data-src="">Tạo giọng đọc AI</button>
@@ -392,7 +404,15 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
   </div>
 
   <div class="pn" data-pn="audio" hidden>
+   <div class="stk musbox">
+ <span class="lbl">Nhạc nền tự sáng tác, khớp đúng video</span>
+ <div class="row musSt"></div>
+ <div class="row"><button class="b pri" data-act="musMake">♪ Tạo nhạc khớp video</button><button class="b" data-act="musAgain">Đổi bài khác</button></div>
+ <p class="hint musHint">App tự viết nhạc ngay trên máy, mỗi lần một bài mới: đăng TikTok, Facebook không lo bản quyền. Nhịp được chọn để phách rơi trúng chỗ chuyển cảnh, hợp âm cuối ngân đúng lúc video hết.</p>
+</div>
    <div class="row"><button class="b" data-act="builtinMusic">♪ Nhạc nhẹ có sẵn</button><button class="b pri" data-act="pickMusic"><svg><use href="#i-plus"/></svg>Nhạc nền</button><button class="b" data-act="pickVoice"><svg><use href="#i-plus"/></svg>Lồng tiếng</button><button class="b" data-act="pickVidAudio">Lấy tiếng từ video</button></div>
+   <span class="lbl">Tiếng chuyển cảnh</span>
+   <div class="row"><button class="b" data-act="sfxAuto">Tự thêm tiếng vút, bùm khớp từng chuyển cảnh</button><button class="b sm" data-act="sfxOff">Bỏ tiếng tự thêm</button></div>
    <span class="lbl">Hiệu ứng âm thanh (thêm tại đầu phát)</span>
    <div class="row" id="sfx"></div>
    <div class="chips" id="aList"></div>
@@ -411,7 +431,7 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
    <hr>
    <label class="f"><span>Tiếng gốc của tất cả video</span><input type="range" min="0" max="1.5" step=".05" data-p="origVol" data-fmt="pct"><output></output></label>
    <label class="chk"><input type="checkbox" data-p="duck">Tự giảm nhạc nền khi có giọng nói</label>
-   <p class="hint">Muốn thu giọng: anh ghi âm bằng điện thoại, rồi bấm “Lồng tiếng” chọn file ghi âm.</p>
+   <p class="hint">Muốn video đọc bằng chính giọng anh: bấm “🎙 Phòng thu giọng của anh” ở ô Lồng tiếng AI (mục Phụ đề hoặc bước 3 trên điện thoại). Hoặc ghi âm sẵn rồi bấm “Lồng tiếng” chọn file.</p>
   </div>
 
   <div class="pn" data-pn="grade" hidden>
@@ -445,7 +465,7 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
     <p class="hint" id="saveHint"></p>
    </div>
    <hr>
-   <p class="hint">Video được ghi theo thời gian thực, nên video 30 giây mất khoảng 30 giây để xuất. Trong lúc xuất anh giữ nguyên tab này, đừng chuyển sang tab khác.</p>
+   <p class="hint">Cách xuất mới: dựng từng khung hình một rồi mới mã hóa, nên video không giật, không rớt khung, chuyển cảnh mượt đúng như xem trước. Máy cũ không hỗ trợ thì app tự chuyển sang cách ghi trực tiếp (khi đó giữ nguyên tab, đừng chuyển ứng dụng).</p>
    <p class="hint">Video, ảnh, nhạc chỉ xử lý ngay trên máy anh, không tải lên đâu cả. Trang tự lưu bản nháp trên máy này: đóng trang mở lại sẽ hỏi “Mở lại”.</p>
   </div>
  </aside>
@@ -465,6 +485,8 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
   <div class="f"><span>Độ dài mong muốn</span><div class="seg" role="group" aria-label="Độ dài video"><button class="b sm" data-act="vlen" data-v="20">20 giây</button><button class="b sm" data-act="vlen" data-v="30">30 giây</button><button class="b sm" data-act="vlen" data-v="45">45 giây</button><button class="b sm" data-act="vlen" data-v="0">Giữ hết</button></div></div>
   <div class="f"><span>Nhịp video</span><div class="seg" role="group" aria-label="Nhịp video"><button class="b sm" data-act="tempo" data-v="cham">Chậm rãi</button><button class="b sm" data-act="tempo" data-v="vua">Vừa</button><button class="b sm" data-act="tempo" data-v="nhanh">Nhanh</button></div></div>
   <label class="chk"><input type="checkbox" id="mSplit" checked>Tự tách video theo từng cảnh, bỏ đoạn đứng yên</label>
+  <label class="chk"><input type="checkbox" data-p="autoTr">Chuyển cảnh tự chọn theo từng cảnh, mượt, không đứng hình</label>
+  <label class="chk"><input type="checkbox" data-p="autoSfx">Tự thêm tiếng vút, bùm khớp chuyển cảnh</label>
   <div class="cards" id="mTpls"></div>
  </div>
  <div class="mstep" data-ms="3" hidden>
@@ -475,12 +497,20 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
   <div class="stk aibox">
  <span class="lbl">Lồng tiếng AI, ghép thẳng vào video</span>
  <label class="f"><span>Lời đọc, mỗi dòng một câu. Để trống thì đọc theo chữ của từng bước trên video.</span><textarea id="maiText" rows="4" placeholder="Hôm nay mình pha ly cà phê mật ong cho chiều mưa."></textarea></label>
+ <label class="f"><span>Giọng đọc</span><select class="vEng" aria-label="Chọn giọng đọc"></select></label>
+ <button class="b sm" data-act="voiceLab">🎙 Phòng thu giọng của anh</button>
  <label class="f"><span>Tốc độ đọc</span><select id="maiRate"><option value=".9">Chậm</option><option value="1" selected>Vừa</option><option value="1.12">Nhanh</option></select></label>
  <label class="chk"><input type="checkbox" id="maiSub" checked>Thêm phụ đề theo lời đọc</label>
  <button class="b pri big" data-act="aiVoice" data-src="m">Tạo giọng đọc AI</button>
  <p class="hint" id="maiHint">Giọng chạy ngay trong máy. Lần đầu tải bộ giọng khoảng 95 MB, những lần sau dùng được cả khi không có mạng.</p>
 </div>
   <h3>Nhạc nền</h3>
+  <div class="stk musbox">
+ <span class="lbl">Nhạc nền tự sáng tác, khớp đúng video</span>
+ <div class="row musSt"></div>
+ <div class="row"><button class="b pri" data-act="musMake">♪ Tạo nhạc khớp video</button><button class="b" data-act="musAgain">Đổi bài khác</button></div>
+ <p class="hint musHint">App tự viết nhạc ngay trên máy, mỗi lần một bài mới: đăng TikTok, Facebook không lo bản quyền. Nhịp được chọn để phách rơi trúng chỗ chuyển cảnh, hợp âm cuối ngân đúng lúc video hết.</p>
+</div>
   <button class="b big" data-act="builtinMusic">♪ Nhạc nhẹ có sẵn (không lo bản quyền)</button>
   <button class="b big" data-act="pickMusic">＋ Chọn nhạc từ máy</button>
   <label class="f"><span>Tiếng gốc của video</span><input type="range" min="0" max="1.5" step=".05" data-p="origVol" data-fmt="pct"><output></output></label>
@@ -491,7 +521,7 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
   <p>Thời lượng: <b id="mDur">0:00.0</b></p>
   <label class="f"><span>Chất lượng</span><select data-p="q"><option value="720">720p, nhanh và nhẹ</option><option value="1080">1080p, nét hơn</option></select></label>
   <button class="b rec big" data-act="mExport">Xuất video</button>
-  <p class="hint">Trong lúc xuất: để màn hình sáng, không chuyển sang ứng dụng khác. Xuất mất khoảng bằng thời lượng video.</p>
+  <p class="hint">App dựng từng khung hình rồi mới ghép thành video, nên không giật, không rớt hình. Trong lúc xuất để màn hình sáng, đừng chuyển sang ứng dụng khác.</p>
   <div id="mOut" hidden>
    <video id="mOutV" controls playsinline></video>
    <button class="b pri big" data-act="mSave">Lưu vào máy</button>
@@ -534,10 +564,14 @@ body.mob .stagewrap{padding:6px 8px 4px}body.mob .trans{padding:4px 0 0}
 <div class="drop">Thả file vào để thêm</div>
 
 <script type="application/json" id="mauDefault">{"_huong_dan":"File mau cho trang Ban dung video. Trang doc file nay luc mo. Moi phan tu trong 'mau' la mot mau. Khoa: id (khong dau, khong trung), name, group (nhom hien tren trang), desc, colors ('#mau1,#mau2' cho o mau), src (ma video mau trong 'nguon'). Mau sac video: grade {b,c,s,temp,vig,grain,gray,sepia,bars}, fx none|rain|bokeh|snow, fxAmt 0-1, tDur giay chuyen canh, fade true|false. Nhip: pace {min: giay toi thieu moi canh, max: giay toi da moi canh, speedMax: tang toc toi da (canh dai duoc tang toc truoc, chi khi van qua dai moi giu doan co dong tac nhieu nhat), slow: lam cham toi thieu cho canh ngan hon min (vd 0.75), idle: true bo doan dung yen dau/cuoi canh, img: giay moi anh, lastMax: giay canh cuoi}. KHONG dung cut (cu). speed: nhan them toc do. Khung: fit blur (video ngang trong khung doc). Chuyen canh: trans [danh sach lap lai cho clip 2..n: none|fade|black|white|slide|up|zoom|wipe]. Hieu ung: eff [none|punch|pulse|shake|flash|blurin], effFirst, lastMotion, motion {image:[in|out|lr|rl|up|none], video:[...]}. Mo dau thanh pham: hook (giay lay tu cuoi clip cuoi dua len dau), hookTrans, hookEff. Man ket: end {dur,bg,bg2}. Chu: title {y,x,dur,lines:[{text,style}]}, steps {text co {n}, x, y, style} moi canh mot nhan, caption {text,x,y,style} suot video, labels [{text,x,y}] + labelStyle, endText {text,x,y,last,style}, stickers [{text,x,y,size,when:start|end|all,fx,loop}]. Style chu: font (Be Vietnam Pro|Lora|Playfair Display|Montserrat|Oswald|Dancing Script|Pacifico), weight, italic, size (px tren khung 1080), color, color2 (mau dong thu 2 tro di), stroke, strokeW, shadow, box, boxColor, boxOp, align, fx none|fade|type|up|left|zoom|pop, loop none|pulse|float|swing|blink, rot. Phu de: sub {preset: box|yellow|kara|word|clean|red|mood, y, size, ...}. Am thanh: audio {origVol, duck}. Logo: logo {pos tl|tr|bl|br, size, op}. 'nguon' ghi lai video mau da phan tich (ten file) de lan sau chi xu ly file moi.","phien_ban":2,"cap_nhat":"2026-12-03","nguon":[{"id":"v01","file":"11 cho các bạn nam🙆🏼_♀️💕#kitkat #socola #chocolate #qua19thang11 #happymensday.mp4","ghi_chu":"21s, 1 cảnh dài quay từ trên xuống, xếp quà vào hộp, 1 dòng chữ nhỏ trắng có emoji phía trên suốt video, nhạc nền","mau":"quatang"},{"id":"v02","file":"Barbecue Sausage Mac and Cheese Loaded Potatoes 🥔.mp4","ghi_chu":"82s, 27 cảnh ~2s, thớt gỗ, cận cảnh tay cắt, không chữ, tiếng động ASMR, kết bằng món hoàn thành nền tối","mau":"asmr"},{"id":"v04","file":"Buldak Carbonara Tteokbokki Ramen #asmrcooking #noodles #viral #fyp #shorts.mp4","ghi_chu":"40s, 35 cảnh ~1.1s, nền tối, tay đeo móng, không chữ, tiếng ASMR","mau":"asmr"},{"id":"v05","file":"Buldak Ramen + Rainy Night ⛈️🍜 #buldak #ramen #harrypotter.mp4","ghi_chu":"28s, 19 cảnh ~1s, tông hồng pastel ấm cúng, 1 dòng chữ nhỏ có emoji giữa khung suốt video, kết bằng cảnh ăn xem phim","mau":"amcung"},{"id":"v06","file":"Cách Làm Cà Phê Sài Gòn Sữa Đá  __ Zanka Channel.mp4","ghi_chu":"21s, khung 2:3, máy đứng yên, hộp tiêu đề đầu video, nhãn định lượng từng bước chữ trắng (25ml sữa đặc, 150 gam đá...), kết 'Đây là thành quả'","mau":"phache"},{"id":"v07","file":"Cách làm cánh gà chiên nước mắm.mp4","ghi_chu":"28s, mở đầu 10s cảnh món đã xong rồi mới vào cách làm, không chữ, có giọng kể","mau":"congthuc"},{"id":"v08","file":"Cách làm ức gà ngon tuyệt.mp4","ghi_chu":"57s, video ngang trong khung dọc nền mờ, logo kênh góc phải trên, phụ đề nhỏ dưới theo giọng kể, mở bằng món đã xong","mau":"kechuyen"},{"id":"v09","file":"Cách pha bạc xỉu __ White Coffee Recipes.mp4","ghi_chu":"32s, hộp tiêu đề tối '02 CÁCH PHA BẠC XỈU', nhãn bước 2 dòng Việt trắng + Anh cam, kết 'Chúc các bạn thành công' kèm tim vẽ tay","mau":"songngu"},{"id":"v10","file":"Công thức mì Hảo Hảo #food #instantrecipe #congthucnauan #migoi #noodle #recipe.mp4","ghi_chu":"30s, 18 cảnh ~1.3s, mở bằng món xong + tiêu đề 3 dòng (Công thức / Mì trộn Hảo Hảo / Siêu ngon - Siêu dễ làm), chữ nhắn từng bước kiểu nói chuyện, danh sách nguyên liệu","mau":"congthuc"},{"id":"v11","file":"Honey Cinnamon Iced Coffee🤍✨#coffee #coffeetok #coffeetime #coffeeathome #icedcoffeeathome.mp4","ghi_chu":"61s, cảnh dài chậm, bếp sáng màu xám, không chữ, nhãn dán bàn tay dễ thương, ASMR","mau":"asmr"},{"id":"v12","file":"Hướng Dẫn Pha Chế Cafe Muối.mp4","ghi_chu":"58s, nền đen bàn trắng hạt cà phê rải, tiêu đề chữ to viền đen 'Chi tiết Cà phê muối để kinh doanh', nhãn định lượng trắng viền đen giữa ly","mau":"phache"},{"id":"v13","file":"Hưỡng Dẫn Món _ Cacao Cafe #coffee #quancaffe #phachế #cafe #barista.mp4","ghi_chu":"36s, 1 cảnh máy đứng yên, tiêu đề 'Hướng dẫn pha / CACAO CAFE NGON TÁI SINH', nhãn bước chữ trắng đậm phía trên, kết bằng tên barista","mau":"phache"},{"id":"v14","file":"Món ngon từ bông cải xanh #comnha #monngon #amthucviet #nauan #amthuc #monngonmoingay #buacomgiadinh.mp4","ghi_chu":"99s, video ngang nền mờ, tiêu đề IN HOA trắng phía trên, phụ đề nhỏ theo giọng kể, mở bằng món xong","mau":"kechuyen"},{"id":"v15","file":"Sữa tươi cà phê và Bạc xỉu có gì khác nhau_ #coffee #cafe #drink #shorts.mp4","ghi_chu":"41s, người nói giữa khung, tên 2 món đặt 2 bên trên 2 ly suốt video, giọng nói","mau":"sosanh"},{"id":"v16","file":"cold iced coffee ASMR  #shorts.mp4","ghi_chu":"19s, 18 cảnh ~0.6s rất nhanh, nền đen gỗ tối, găng đen, chớp thành phẩm ở giây đầu, không chữ","mau":"asmr"},{"id":"v17","file":"เมนูรอเด็กๆเลิกเรียน อร่อยมาก😋#food #foodreels #homecooking #egg #foodlove.mp4","ghi_chu":"17s, 1 cảnh từ trên xuống, không chữ, KHÔNG CÓ TIẾNG (cần thêm nhạc hoặc giọng đọc)","mau":"congthuc"},{"id":"v18","file":"𝐅𝐀𝐍𝐓𝐎𝐒 𝐑𝐄𝐅𝐑𝐄𝐒𝐇𝐄𝐑 _ Mentos Fanta Drink #shorts.mp4","ghi_chu":"17s, 6 cảnh, nền tối găng đen, chữ ký kênh nhỏ góc phải, không chữ, kết bằng ly thành phẩm","mau":"asmr"}],"mau":[{"id":"phache","name":"Hướng dẫn pha chế","group":"Pha chế, đồ uống","colors":"#3b2a20,#c89b6d","src":["v06","v12","v13"],"desc":"Ly thành phẩm 2 giây kèm tiêu đề lớn, mỗi bước một nhãn đứng hết cảnh, cảnh dài được tăng tốc chứ không cắt ngang, kết bằng lời chúc","grade":{"b":1.03,"c":1.1,"s":1.06,"temp":0.1,"vig":0.18},"tDur":0.4,"trans":["none"],"hook":2,"hookTrans":"fade","title":{"y":0.09,"lines":[{"text":"Hướng dẫn pha","style":{"font":"Oswald","weight":400,"size":62,"color":"#ffffff","shadow":true}},{"text":"CÀ PHÊ MUỐI","style":{"font":"Oswald","weight":700,"size":108,"color":"#ffffff","stroke":"#000000","strokeW":7,"shadow":true}}]},"steps":{"text":"Bước {n}","y":0.2,"style":{"font":"Oswald","weight":700,"size":76,"color":"#ffffff","stroke":"#000000","strokeW":5,"shadow":true,"fx":"fade"}},"endText":{"text":"Chúc các bạn thành công!","y":0.2,"last":2.5,"style":{"font":"Dancing Script","weight":700,"size":80,"color":"#ffffff","shadow":true,"fx":"fade"}},"stickers":[{"text":"🤍","x":0.82,"y":0.13,"size":80,"when":"end","loop":"pulse"}],"sub":{"preset":"yellow","y":0.82},"audio":{"origVol":1},"pace":{"min":2.5,"max":4,"speedMax":3,"idle":true,"img":3,"lastMax":2.5}},{"id":"songngu","name":"Pha chế song ngữ","group":"Pha chế, đồ uống","colors":"#f3e7d3,#c8862e","src":["v09"],"desc":"Hộp tiêu đề tối hai màu, nhãn bước hai dòng Việt – Anh (dòng Anh màu cam), kết bằng chữ viết tay và tim","grade":{"b":1.06,"c":1.04,"s":1.1,"temp":0.12},"trans":["none"],"hook":2,"hookTrans":"fade","title":{"y":0.12,"lines":[{"text":"02 CÁCH PHA","style":{"font":"Playfair Display","weight":700,"size":58,"color":"#e9b949","box":true,"boxColor":"#20242b","boxOp":0.8}},{"text":"BẠC XỈU","style":{"font":"Playfair Display","weight":700,"size":88,"color":"#ffffff","box":true,"boxColor":"#20242b","boxOp":0.8}}]},"steps":{"text":"Bước {n}\nStep {n}","y":0.4,"style":{"font":"Dancing Script","weight":700,"size":66,"color":"#ffffff","color2":"#ffa53a","shadow":true,"fx":"fade"}},"endText":{"text":"Chúc các bạn thành công","y":0.45,"last":2.5,"style":{"font":"Dancing Script","weight":700,"size":76,"color":"#ffffff","shadow":true,"fx":"fade"}},"stickers":[{"text":"🤍","x":0.36,"y":0.53,"size":60,"when":"end","loop":"float"},{"text":"🤍","x":0.62,"y":0.55,"size":48,"when":"end","loop":"float"}],"sub":{"preset":"clean"},"pace":{"min":2.5,"max":4,"speedMax":3,"idle":true,"img":3,"lastMax":2.5}},{"id":"congthuc","name":"Công thức món nhà làm","group":"Nấu ăn","colors":"#ff8a00,#fff3e0","src":["v10","v07","v17"],"desc":"Mở bằng món đã xong, tiêu đề 3 dòng (Công thức – tên món – Siêu ngon siêu dễ làm), lời nhắn từng bước, phụ đề trắng","grade":{"b":1.05,"c":1.05,"s":1.12,"temp":0.05},"trans":["none"],"hook":2.5,"hookTrans":"fade","title":{"y":0.08,"lines":[{"text":"Công thức","style":{"font":"Be Vietnam Pro","weight":800,"size":52,"color":"#ff8a00","shadow":true}},{"text":"Tên món ăn","style":{"font":"Be Vietnam Pro","weight":800,"size":86,"color":"#ffffff","stroke":"#000000","strokeW":7,"shadow":true}},{"text":"Siêu ngon - Siêu dễ làm","style":{"font":"Be Vietnam Pro","weight":700,"italic":true,"size":50,"color":"#ff8a00","shadow":true}}]},"steps":{"text":"Bước {n} nè","y":0.16,"style":{"font":"Be Vietnam Pro","weight":700,"size":54,"color":"#ffffff","shadow":true,"fx":"fade","stroke":"#000000","strokeW":4}},"sub":{"preset":"clean","y":0.8,"size":54,"strokeW":3,"stroke":"#000000"},"pace":{"min":2,"max":3.2,"speedMax":2,"idle":true,"img":2.5,"lastMax":3.5}},{"id":"kechuyen","name":"Món ngon kể chuyện","group":"Nấu ăn","colors":"#e9a34a,#3a2414","src":["v08","v14"],"desc":"Video ngang đặt vào khung dọc nền mờ, tiêu đề IN HOA trên cùng, phụ đề karaoke nhỏ theo lời kể, logo kênh góc phải","grade":{"b":1.02,"c":1.06,"s":1.1,"temp":0.1,"vig":0.2},"fit":"blur","trans":["none"],"hook":2.5,"hookTrans":"fade","title":{"y":0.06,"dur":3.5,"lines":[{"text":"MÓN NGON LÀM KIỂU MỚI","style":{"font":"Be Vietnam Pro","weight":800,"size":54,"color":"#ffffff","shadow":true}},{"text":"CÁCH NẤU CỰC KỲ ĐỘC ĐÁO","style":{"font":"Be Vietnam Pro","weight":600,"size":38,"color":"#ffe08a","shadow":true}}]},"sub":{"preset":"kara","size":44,"upper":false,"y":0.86,"strokeW":4},"logo":{"pos":"tr","size":0.2},"pace":{"min":2.5,"max":5,"speedMax":1.5,"idle":true,"img":3}},{"id":"asmr","name":"ASMR điện ảnh","group":"ASMR, quảng cáo sản phẩm","colors":"#120d0a,#8a5a2b","src":["v02","v04","v11","v16","v18"],"desc":"Nền tối tương phản cao, mỗi cảnh 2–3,5 giây giữ trọn động tác, mở bằng thành phẩm 1,5 giây, không chữ, giữ tiếng động thật","grade":{"b":0.96,"c":1.2,"s":1.12,"temp":0.08,"vig":0.45,"grain":0.06},"trans":["none"],"hook":1.5,"hookTrans":"fade","eff":["none"],"lastMotion":"in","audio":{"origVol":1.3,"duck":false},"logo":{"pos":"tr","size":0.14,"op":0.6},"pace":{"min":2,"max":3.3,"speedMax":2,"slow":0.7,"idle":true,"img":2.5,"lastMax":2},"tDur":0.4},{"id":"amcung","name":"Vlog ấm cúng ngày mưa","group":"Vlog, cảm xúc","colors":"#f6c6d6,#7a5a6a","src":["v05"],"desc":"Tông pastel ấm, mưa nhẹ, cảnh chậm 2–3,5 giây hòa tan nhẹ, một dòng chữ có emoji suốt video và chú thích từng cảnh","grade":{"b":1.05,"c":0.96,"s":0.9,"temp":0.18,"vig":0.22,"grain":0.08},"fx":"rain","fxAmt":0.35,"trans":["fade"],"motion":{"image":["in"]},"caption":{"text":"Mì cay + đêm mưa ⛈️🍜","y":0.13,"style":{"font":"Be Vietnam Pro","weight":700,"size":46,"color":"#ffffff","shadow":true,"fx":"none","stroke":"#000000","strokeW":2}},"sub":{"preset":"mood"},"pace":{"min":3,"max":5,"speedMax":2,"slow":0.75,"idle":true,"img":3.5,"lastMax":3.5},"tDur":0.5,"steps":{"text":"Bước {n}","y":0.8,"style":{"font":"Be Vietnam Pro","weight":600,"size":46,"color":"#ffffff","shadow":true,"stroke":"#000000","strokeW":2,"fx":"fade"}}},{"id":"quatang","name":"Quà tặng dễ thương","group":"Vlog, cảm xúc","colors":"#ffd6e0,#c0392b","src":["v01"],"desc":"Cảnh dài nhìn từ trên xuống, câu hỏi nhỏ phía trên suốt video, tim và nơ nảy ở cuối","grade":{"b":1.06,"c":1.02,"s":1.08,"temp":0.1},"tDur":0.5,"trans":["fade"],"caption":{"text":"Quà 20/10 gì chưa các chị em ơi 🎀💕","y":0.3,"style":{"font":"Be Vietnam Pro","weight":700,"size":46,"color":"#ffffff","shadow":true,"fx":"none","stroke":"#000000","strokeW":2}},"stickers":[{"text":"💕","x":0.76,"y":0.62,"size":130,"when":"end","loop":"pulse"},{"text":"🎀","x":0.24,"y":0.7,"size":110,"when":"end","loop":"swing"}],"pace":{"min":3,"max":8,"speedMax":2.5,"idle":true,"img":3}},{"id":"sosanh","name":"So sánh hai món","group":"Nói chuyện, review","colors":"#2b2f36,#f2f2f2","src":["v15"],"desc":"Người nói giữa khung, tên hai món đặt hai bên suốt video, tiêu đề câu hỏi ở đầu, phụ đề hộp đen","grade":{"b":1.03,"c":1.06,"s":1.04},"trans":["none"],"title":{"y":0.07,"dur":3,"lines":[{"text":"Món A và món B","style":{"font":"Be Vietnam Pro","weight":800,"size":58,"color":"#ffffff","stroke":"#000000","strokeW":6,"shadow":true}},{"text":"khác nhau thế nào?","style":{"font":"Be Vietnam Pro","weight":800,"size":48,"color":"#ffd400","stroke":"#000000","strokeW":5,"shadow":true}}]},"labels":[{"text":"Món A","x":0.3,"y":0.34},{"text":"Món B","x":0.7,"y":0.34}],"labelStyle":{"font":"Be Vietnam Pro","weight":700,"size":42,"color":"#ffffff","shadow":true,"fx":"fade"},"sub":{"preset":"box","y":0.85}},{"id":"mood","name":"Reels tâm trạng","group":"Phong cách chung","colors":"#27406a,#070b16","desc":"Màu đêm lạnh, mưa rơi, ảnh phóng chậm, chuyển cảnh hòa tan","grade":{"b":0.9,"c":1.12,"s":0.78,"temp":-0.45,"vig":0.6,"grain":0.18},"fx":"rain","fxAmt":0.6,"tDur":0.8,"trans":["fade"],"motion":{"image":["in","out"]},"sub":{"preset":"mood"},"pace":{"min":2,"max":4,"speedMax":1.5,"idle":true,"img":3}},{"id":"sale","name":"Clip bán hàng","group":"Phong cách chung","colors":"#ff5f57,#ffd04d","desc":"Màu rực, chuyển cảnh phóng nhanh, hình đập theo nhịp","grade":{"b":1.06,"c":1.1,"s":1.3},"tDur":0.35,"trans":["zoom"],"motion":{"image":["in"]},"effFirst":"punch","eff":["none"],"sub":{"preset":"word"},"pace":{"min":2,"max":4,"speedMax":1.5,"idle":true,"img":3}},{"id":"cine","name":"Điện ảnh","group":"Phong cách chung","colors":"#1f4d57,#d98a4a","desc":"Viền đen trên dưới, tông xanh cam, lia máy chậm","grade":{"c":1.16,"s":0.85,"temp":-0.15,"vig":0.4,"bars":true},"tDur":0.6,"trans":["black"],"motion":{"image":["lr","rl"],"video":["lr","rl"]},"pace":{"min":2,"max":4,"speedMax":1.5,"idle":true,"img":3}},{"id":"retro","name":"Kỷ niệm phim cũ","group":"Phong cách chung","colors":"#cfae7f,#4a3828","desc":"Ngả vàng, hạt phim, bụi bay, hòa tan","grade":{"b":1.02,"c":0.94,"s":0.8,"sepia":0.4,"temp":0.2,"vig":0.55,"grain":0.38},"fx":"snow","fxAmt":0.4,"tDur":0.7,"trans":["fade"],"motion":{"image":["in"]},"pace":{"min":2,"max":4,"speedMax":1.5,"idle":true,"img":3}},{"id":"fast","name":"Nhịp nhanh","group":"Phong cách chung","colors":"#3b7cf6,#13a5b5","desc":"Trượt liên tục, rung máy nhẹ, màu tươi","grade":{"b":1.04,"c":1.08,"s":1.2},"tDur":0.3,"trans":["slide","up"],"motion":{"image":["in"]},"eff":["none"],"pace":{"min":2,"max":4,"speedMax":1.5,"idle":true,"img":3}}],"_quy_tac":["Không cắt ngang một động tác: điểm cắt đặt ở lúc động tác bắt đầu/kết thúc hoặc ở chỗ chuyển cảnh có sẵn.","Mỗi cảnh tối thiểu 2 giây (ASMR tối thiểu khoảng 2 giây), tối đa khoảng 3,5–4,5 giây; tổng video 20–35 giây, khoảng 6–9 bước.","Cảnh dài: tăng tốc vừa phải (tối đa 2–3 lần) thay vì chặt lấy khúc giữa; chỉ bỏ đoạn đứng yên ở đầu và cuối cảnh.","Cảnh quay liền quá dài (dài hơn max × speedMax): chia thành 2–3 bước tại chỗ tay nghỉ, không vứt bỏ phần còn lại.","Tự tìm chỗ chuyển cảnh trong video (so khung hình), không tách ra mẩu ngắn dưới 1,5 giây.","Vlog, ASMR, quà tặng: chọn MỘT vật chính (ly, tô, hộp quà) và giữ nó xuyên suốt từ đầu đến cuối; cảnh làm ở bình hay ly khác thì bỏ, chỉ nhắc bằng chữ (vd 'Rót sữa đã đánh bọt').","Cảnh quá ngắn so với nhịp mẫu thì làm chậm (0,75–0,8 lần) chứ không để chớp nhoáng.","Giữ đúng thứ tự câu chuyện của video gốc; không trộn cảnh của các bước khác nhau.","Mỗi bước có một nhãn mô tả đúng việc đang làm trong cảnh đó; nhãn đứng hết cảnh, tối thiểu 2 giây.","Mở đầu bằng thành phẩm chỉ khi cảnh cuối thật sự là thành phẩm; dài ít nhất 1,5–2 giây, chuyển bằng hòa tan hoặc cắt thẳng, không lóe trắng.","Video không có tiếng: thêm nhạc nền nhẹ và phụ đề lời kể.","Trước khi giao: xem lại bằng tờ khung hình 2 hình/giây, kiểm tra không có cảnh dưới 1,5 giây, không có chữ chớp tắt, không có đồ vật đổi đột ngột giữa một bước."]}</script>
+<script src="chuyencanh.js"></script>
+<script src="nhac.js"></script>
+<script src="giong-cau-mau.js"></script>
+<script src="giong.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const cv=$('#cv'),g=cv.getContext('2d'),stage=$('#stage');
+const cv=$('#cv'),stage=$('#stage');let g=cv.getContext('2d');
 const ASPECT={'9:16':[720,1280],'16:9':[1280,720],'1:1':[720,720],'4:5':[720,900]};
 const FONTS=['Be Vietnam Pro','Lora','Playfair Display','Montserrat','Oswald','Dancing Script','Pacifico'];
 const EMOJI='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji"';
@@ -557,12 +591,13 @@ const STY={
  sub:{font:'Be Vietnam Pro',weight:600,italic:false,size:50,color:'#ffffff',strokeW:0,shadow:false,box:true,boxColor:'#000000',boxOp:.55,fx:'fade',loop:'none',align:'center',y:.82},
  neon:{font:'Montserrat',weight:800,italic:false,size:84,color:'#ffffff',stroke:'#ff2d95',strokeW:5,shadow:true,box:false,fx:'zoom',loop:'pulse',align:'center'},
  hand:{font:'Dancing Script',weight:700,italic:false,size:96,color:'#fff4d6',strokeW:0,shadow:true,box:false,fx:'fade',loop:'float',align:'center'}};
-const TR=[['none','Cắt thẳng'],['fade','Hòa tan'],['black','Mờ qua đen'],['white','Lóe trắng'],['slide','Trượt ngang'],['up','Trượt dọc'],['zoom','Phóng to'],['wipe','Quét ngang']];
-const SOFT=new Set(['fade','slide','up','zoom','wipe']);
+const TR=[['none','Cắt thẳng'],['fade','Hòa tan'],['mo','Hòa mờ'],['lia','Lia máy'],['slide','Trượt ngang'],['up','Trượt dọc'],['zoom','Phóng vào'],['xuyen','Phóng xuyên'],['wipe','Quét ngang'],['tron','Mở tròn'],['sang','Lóe sáng phim'],['nhieu','Nhiễu số'],['black','Mờ qua đen'],['white','Lóe trắng']];
+const SOFT=new Set(['fade','mo','lia','slide','up','zoom','xuyen','wipe','tron','sang','nhieu']);
+const TR2D={mo:'fade',lia:'slide',xuyen:'zoom',tron:'wipe',sang:'fade',nhieu:'fade'};
 const EMO=['❤️','🔥','⭐','✨','💯','👉','👇','✅','❌','⚡','🎁','📦','🚚','💰','🛒','📞','😍','😂','😢','🥺','😎','🤩','👍','👏','🙏','💥','🎉','🌧️','🌙','🚗','☕','🎵','📷','📹','🔒','🏠'];
 const BADGE=[['SALE','#e11d2a','#ffffff'],['GIẢM 50%','#ff6a00','#ffffff'],['FREESHIP','#00a86b','#ffffff'],['HOT','#ff2d55','#ffffff'],['MỚI VỀ','#2563eb','#ffffff'],['GIÁ SỈ','#ffd400','#111111'],['CHÍNH HÃNG','#111111','#ffd400'],['BẢO HÀNH 12 THÁNG','#0f766e','#ffffff'],['MUA NGAY','#e11d2a','#ffffff'],['LIÊN HỆ ZALO','#0068ff','#ffffff']];
 let TPLS=[];
-const SFX=[['ting','Ting ting'],['pop','Bụp'],['whoosh','Vút'],['boom','Bùm'],['click','Tách']];
+const SFX=[['whoosh','Vút'],['swish','Vụt ngắn'],['zoom','Lao vào'],['impact','Bùm mạnh'],['riser','Dồn lên'],['ting','Ting ting'],['ding','Báo tin'],['pop','Bụp'],['shutter','Chụp ảnh'],['cash','Ka-ching'],['shimmer','Lấp lánh'],['glitch','Nhiễu số'],['click','Tách'],['boom','Bùm']];
 const SUB0={preset:'box',font:'Be Vietnam Pro',weight:600,size:48,color:'#ffffff',hl:'#ffd400',stroke:'#000000',strokeW:0,shadow:false,box:true,boxColor:'#000000',boxOp:.6,y:.8,upper:false,mode:'line'};
 const SUBP=[
  ['box','Hộp đen',{font:'Be Vietnam Pro',weight:600,size:48,color:'#ffffff',strokeW:0,shadow:false,box:true,boxColor:'#000000',boxOp:.6,upper:false,mode:'line'}],
@@ -585,9 +620,9 @@ const hexA=(h,a)=>{const n=parseInt(String(h).slice(1),16)||0;return`rgba(${n>>1
 const ease=p=>1-Math.pow(1-p,3);
 const elTime=$('#time'),tls=$('#tls'),tli=$('#tli'),ruler=$('#ruler'),trV=$('#trV'),trL=$('#trL'),trT=$('#trT'),trS=$('#trS'),trA=$('#trA'),ph=$('#ph');
 
-let P={aspect:'9:16',clips:[],texts:[],layers:[],audios:[],subs:[],subStyle:{...SUB0},logo:null,grade:{...G0},fx:'none',fxAmt:.6,fade:true,origVol:1,duck:true,tDur:.5,q:pref('q')||1080,fps:pref('fps')||30,muteSpk:pref('mute')!==false,imgDur:3,sample:true};
+let P={aspect:'9:16',clips:[],texts:[],layers:[],audios:[],subs:[],subStyle:{...SUB0},logo:null,grade:{...G0},fx:'none',fxAmt:.6,fade:true,origVol:1,duck:true,tDur:.5,q:pref('q')||1080,fps:pref('fps')||30,muteSpk:pref('mute')!==false,imgDur:3,sample:true,autoTr:true,autoSfx:true};
 let T=0,total=0,playing=false,cur=0,wall0=0,dirty=true,sel={k:'',id:''},pps=40,zoomK=1,exporting=false,onEnd=null,logoHit=null,DL,dk=1;
-let actx=null,master=null,spk=null,recDest=null;
+let actx=null,master=null,spk=null,recDest=null,EXP={on:false,fps:30,frames:null};
 
 /* ---------- canvases ---------- */
 const bg1=document.createElement('canvas'),bg2=document.createElement('canvas'),b1=bg1.getContext('2d'),b2=bg2.getContext('2d');
@@ -613,6 +648,13 @@ function AE(a){let v=aCache.get(a.id);if(v&&v.mid===a.mediaId)return v;if(v)v.el
 
 /* ---------- layout & playback ---------- */
 function lay(){let s=0;for(const c of P.clips){c.start=s;c.len=c.kind==='video'?Math.max(.1,(c.out-c.in)/c.speed):c.dur;s+=c.len}total=s}
+/* chuyển cảnh: độ dài, hướng lia, thời điểm của cảnh sau trong lúc chuyển (lấy phần dư trước điểm vào để cảnh sau chạy liên tục, không đứng hình) */
+function trDur(c,nx){if(!c||!nx||!SOFT.has(nx.trans))return 0;const k=window.ChuyenCanh?ChuyenCanh.mul(nx.trans):1;return Math.max(0,Math.min(P.tDur*k*(nx.tdm||1),c.len*.5,nx.len*.5))}
+function trDir(nx){const K=window.ChuyenCanh&&ChuyenCanh.kinds[nx.trans];return nx.tdir||(K&&K.dir)||[1,0]}
+function preT(nx,rem){return Math.max(0,nx.in-rem*nx.speed)}
+const preOn=new Set(),prRun=new Set();
+function preroll(){const c=P.clips[cur],nx=P.clips[cur+1];if(!c||!nx||nx.kind!=='video'||preOn.has(nx.id))return;const d=trDur(c,nx),rem=c.start+c.len-T;if(!(d>0)||rem>=d||rem<0)return;
+ const st=nx.in-rem*nx.speed;if(st<-.02)return;const v=V(nx);v.el.playbackRate=nx.speed;if(Math.abs(v.el.currentTime-st)>.06)v.el.currentTime=Math.max(0,st);if(v.gain)v.gain.gain.value=0;v.el.play().catch(()=>{});preOn.add(nx.id)}
 function idxAt(t){const n=P.clips.length;for(let i=0;i<n;i++){const c=P.clips[i];if(t<c.start+c.len)return i}return n-1}
 const selClip=()=>sel.k==='clip'?P.clips.find(c=>c.id===sel.id):null;
 const selText=()=>sel.k==='text'?P.texts.find(x=>x.id===sel.id):null;
@@ -629,19 +671,19 @@ function isCur(v){const c=P.clips[cur];return!!(c&&c.kind==='video'&&cache.get(c
 let lastProg=0,lastKick=0;
 function kick(){const c=P.clips[cur];unlockMedia();if(c&&c.kind==='video'){const e=V(c).el;e.play().catch(()=>{})}$('#recKick').hidden=true;lastProg=performance.now()}
 function play(){if(!P.clips.length){toast('Chưa có clip nào. Bấm “Video, ảnh” để thêm.');return}unlockMedia();if(T>=total-.05)T=0;playing=true;startAt(T);setPlayIcon()}
-function stop(){playing=false;pauseEls();setPlayIcon();dirty=true;if(typeof ttsHalt==='function')ttsHalt()}
+function stop(){playing=false;pauseEls();preOn.clear();setPlayIcon();dirty=true;if(typeof ttsHalt==='function')ttsHalt()}
 function toggle(){playing?stop():play()}
-function startAt(t){pauseEls();cur=idxAt(t);const c=P.clips[cur];begin(c,t-c.start)}
+function startAt(t){pauseEls();preOn.clear();prRun.clear();cur=idxAt(t);const c=P.clips[cur];begin(c,t-c.start)}
 function begin(c,lt){wall0=performance.now()-lt*1000;
- if(c.kind==='video'){const v=V(c);v.el.playbackRate=c.speed;const st=c.in+lt*c.speed;if(Math.abs(v.el.currentTime-st)>.04)v.el.currentTime=st;v.el.play().catch(()=>{})}
+ if(c.kind==='video'){const v=V(c);v.el.playbackRate=c.speed;const st=c.in+lt*c.speed,was=preOn.has(c.id),tol=was?.15:.04;if(was)prRun.add(c.id);preOn.delete(c.id);if(Math.abs(v.el.currentTime-st)>tol)v.el.currentTime=st;v.el.play().catch(()=>{})}
  prep(cur+1)}
-function prep(i){const c=P.clips[i];if(c&&c.kind==='video'){const v=V(c);if(Math.abs(v.el.currentTime-c.in)>.04)v.el.currentTime=c.in}}
+function prep(i){const c=P.clips[i];if(c&&c.kind==='video'){const v=V(c),pc=P.clips[i-1],st=pc&&SOFT.has(c.trans)?preT(c,trDur(pc,c)):c.in;if(Math.abs(v.el.currentTime-st)>.04)v.el.currentTime=st}}
 function next(){const c=P.clips[cur];if(c&&c.kind==='video')V(c).el.pause();cur++;
  if(cur>=P.clips.length){T=total;stop();if(onEnd){const f=onEnd;onEnd=null;f()}return}
  const n=P.clips[cur];T=n.start;begin(n,0)}
 function seek(t){T=clamp(t,0,total);if(playing)startAt(T);else frameAt(T);dirty=true}
 function frameAt(t){const i=idxAt(t),c=P.clips[i];if(c&&c.kind==='video'){const v=V(c),st=Math.min(c.out-.02,c.in+(t-c.start)*c.speed);if(Math.abs(v.el.currentTime-st)>.02)v.el.currentTime=st}
- const nx=P.clips[i+1];if(nx&&SOFT.has(nx.trans))prep(i+1);syncLayers();dirty=true}
+ const nx=P.clips[i+1];if(c&&nx&&nx.kind==='video'&&SOFT.has(nx.trans)){const d=trDur(c,nx),rem=c.start+c.len-t,v=V(nx),st=preT(nx,Math.min(d,Math.max(0,rem)));if(Math.abs(v.el.currentTime-st)>.02)v.el.currentTime=st}syncLayers();dirty=true}
 function aSpan(a){const md=media.get(a.mediaId);if(!md)return[a.at,a.at+.1];const L=Math.max(0,md.dur-a.from);let e=a.len>0?a.at+a.len:Math.max(a.at+.5,total);if(!a.loop)e=Math.min(e,a.at+L);return[a.at,Math.max(a.at+.1,e)]}
 function aSrc(a,t){const md=media.get(a.mediaId);if(!md)return null;const[s,e]=aSpan(a);if(t<s||t>=e)return null;const L=md.dur-a.from;if(L<=.05)return null;let x=t-s;if(x>=L){if(!a.loop)return null;x%=L}return a.from+x}
 function syncAudio(){
@@ -657,7 +699,9 @@ function syncLayers(){
   if(!on){if(!v.el.paused)v.el.pause();continue}
   if(!playing){if(!v.el.paused)v.el.pause();if(Math.abs(v.el.currentTime-x)>.05)v.el.currentTime=x;continue}
   if(v.el.paused){v.el.currentTime=x;v.el.play().catch(()=>{})}else if(Math.abs(v.el.currentTime-x)>.25)v.el.currentTime=x}}
-function gains(){if(!actx)return;const c=P.clips[cur];if(c&&c.kind==='video'){const v=V(c),lt=T-c.start,f=clamp(Math.min(lt/.06,(c.len-lt)/.06),0,1);if(v.gain)v.gain.gain.value=c.vol*P.origVol*f}master.gain.value=P.fade?clamp(Math.min(T/.4,(total-T)/.8),0,1):1}
+function gains(){if(!actx)return;const c=P.clips[cur];if(c&&c.kind==='video'){const v=V(c),lt=T-c.start,fi=prRun.has(c.id)?1:clamp(lt/.06,0,1);let f=Math.min(fi,clamp((c.len-lt)/.06,0,1));
+  const nx=P.clips[cur+1];if(nx&&nx.kind==='video'&&preOn.has(nx.id)){const d=trDur(c,nx),x=d>0?clamp(1-(c.start+c.len-T)/d,0,1):1;f=Math.min(fi,Math.cos(x*Math.PI/2));const vb=V(nx);if(vb.gain)vb.gain.gain.value=nx.vol*P.origVol*Math.sin(x*Math.PI/2)}
+  if(v.gain)v.gain.gain.value=c.vol*P.origVol*f}master.gain.value=P.fade?clamp(Math.min(T/.4,(total-T)/.8),0,1):1}
 function tick(){
  if(playing){const c=P.clips[cur];
   if(!c)stop();else{let lt,done;if(c.kind==='video'){const e=V(c).el;lt=(e.currentTime-c.in)/c.speed;done=e.currentTime>=c.out-.03||e.ended}else{lt=(performance.now()-wall0)/1000;done=lt>=c.len}
@@ -666,13 +710,13 @@ function tick(){
    if(T!==T0||!lastProg)lastProg=now;
    if(c.kind==='video'&&!done){const e=V(c).el;if(e.paused&&now-lastKick>700){lastKick=now;e.play().catch(()=>{})}
     if(now-lastProg>2500&&exporting&&$('#recKick').hidden){$('#recKick').hidden=false;$('#recTxt').textContent='Điện thoại vừa chặn video chạy tiếp'}}}
-  syncAudio();syncLayers();gains();if(ttsOn&&!exporting)ttsTick();dirty=true}
- if(dirty){dirty=false;draw(T);uiTime()}
+  preroll();syncAudio();syncLayers();gains();if(ttsOn&&!exporting)ttsTick();dirty=true}
+ if(dirty&&!EXP.on){dirty=false;draw(T);uiTime()}
  requestAnimationFrame(tick)}
 
 /* ---------- drawing ---------- */
 function filt(extra){const G=P.grade;return`brightness(${G.b}) contrast(${G.c}) saturate(${G.s}) grayscale(${G.gray}) sepia(${G.sepia})`+(extra||'')}
-function srcOf(c){if(c.kind==='video'){const e=V(c).el;return e.readyState>=2?[e,e.videoWidth,e.videoHeight]:null}if(c.kind==='image'){const m=media.get(c.mediaId);return m&&m.el&&m.el.complete?[m.el,m.w,m.h]:null}return null}
+function srcOf(c){if(c.kind==='video'){if(EXP.on&&EXP.frames){const f=EXP.frames.get(c.id);return f?[f.el,f.w,f.h]:null}const e=V(c).el;return e.readyState>=2?[e,e.videoWidth,e.videoHeight]:null}if(c.kind==='image'){const m=media.get(c.mediaId);return m&&m.el&&m.el.complete?[m.el,m.w,m.h]:null}return null}
 function put(x,el,sw,sh,rot,flip,cx,cy,dw,dh){x.save();x.translate(cx,cy);if(rot)x.rotate(rot*Math.PI/180);if(flip)x.scale(-1,1);const side=rot===90||rot===270,w=side?dh:dw,h=side?dw:dh;x.drawImage(el,-w/2,-h/2,w,h);x.restore()}
 function drawClip(c,lt,W,H){
  if(c.kind==='title'){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,c.bg);gr.addColorStop(1,c.bg2);g.fillStyle=gr;g.fillRect(0,0,W,H);return}
@@ -728,7 +772,7 @@ function drawText(tx,t,W,H,u){
  g.restore()}
 function drawLayer(l,t,W,H,u){
  if(t<l.start||t>l.end)return;const m=media.get(l.mediaId);if(!m)return;let el,sw,sh;
- if(m.kind==='video'){el=LV(l).el;if(el.readyState<2)return;sw=el.videoWidth;sh=el.videoHeight}else{el=m.el;sw=m.w;sh=m.h;if(!el)return}
+ if(m.kind==='video'){if(EXP.on&&EXP.frames){const f=EXP.frames.get('L'+l.id);if(!f)return;el=f.el;sw=f.w;sh=f.h}else{el=LV(l).el;if(el.readyState<2)return;sw=el.videoWidth;sh=el.videoHeight}}else{el=m.el;sw=m.w;sh=m.h;if(!el)return}
  if(!sw||!sh)return;const an=anim(l,t,u),w=l.size*W,h=l.shape==='circle'?w:w*sh/sw,cx=l.x*W+an.dx,cy=l.y*H+an.dy;
  hits.set(l.id,{x:cx-w/2,y:cy-h/2,w,h});if(an.a<=.002)return;
  g.save();g.globalAlpha=clamp(l.op*an.a,0,1);g.translate(cx,cy);const rot=(l.rot||0)+an.rot;if(rot)g.rotate(rot*Math.PI/180);if(an.sc!==1)g.scale(an.sc,an.sc);
@@ -761,17 +805,24 @@ function drawSubs(t,W,H,u){subHit=null;const S=P.subStyle;
 function drawLogo(W,H){logoHit=null;const L=P.logo;if(!L)return;const m=media.get(L.mediaId);if(!m||!m.el)return;const w=L.size*W,h=w*m.h/m.w,x=L.x*W-w/2,y=L.y*H-h/2;g.globalAlpha=L.op;g.drawImage(m.el,x,y,w,h);g.globalAlpha=1;logoHit={x,y,w,h}}
 function selRect(){if(sel.k==='text'||sel.k==='layer')return hits.get(sel.id)||null;if(sel.k==='logo')return logoHit;return null}
 function drawSel(){const r=selRect();if(!r)return;const o=selObj();if(o&&o.start!=null&&(T<o.start||T>o.end))return;g.save();g.setLineDash([8*dk,6*dk]);g.lineWidth=2*dk;g.strokeStyle='#ffffff';g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=4*dk;g.strokeRect(r.x,r.y,r.w,r.h);g.setLineDash([]);g.beginPath();g.arc(r.x+r.w,r.y+r.h,10*dk,0,Math.PI*2);g.fillStyle='#ffffff';g.fill();g.lineWidth=3*dk;g.strokeStyle='#3b7cf6';g.stroke();g.restore()}
+const OFF=[{},{}];let glOK=null;
+function GLT(){if(glOK===null)glOK=!!(window.ChuyenCanh&&ChuyenCanh.init());return glOK}
+function offC(i,W,H){const o=OFF[i];if(!o.c){o.c=document.createElement('canvas');o.x=o.c.getContext('2d')}if(o.c.width!==W||o.c.height!==H){o.c.width=W;o.c.height=H}o.x.setTransform(1,0,0,1,0,0);o.x.globalAlpha=1;o.x.filter='none';o.x.globalCompositeOperation='source-over';return o}
 function draw(t){
  const W=cv.width,H=cv.height,u=Math.min(W,H)/1080;
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';g.shadowColor='transparent';
  g.fillStyle='#000';g.fillRect(0,0,W,H);hits.clear();
  const n=P.clips.length;
  if(n){const i=idxAt(t),c=P.clips[i],lt=t-c.start,nx=P.clips[i+1];let tr=null;
-  if(nx&&SOFT.has(nx.trans)){const d=Math.min(P.tDur,c.len*.5,nx.len*.5),rem=c.start+c.len-t;if(d>0&&rem<d)tr={k:nx.trans,p:ease(clamp(1-rem/d,0,1)),n:nx}}
-  g.save();if(tr&&tr.k==='slide')g.translate(-tr.p*W,0);else if(tr&&tr.k==='up')g.translate(0,-tr.p*H);drawClip(c,lt,W,H);g.restore();
-  if(tr){g.save();if(tr.k==='fade')g.globalAlpha=tr.p;else if(tr.k==='slide')g.translate((1-tr.p)*W,0);else if(tr.k==='up')g.translate(0,(1-tr.p)*H);
-   else if(tr.k==='zoom'){const s=1.5-.5*tr.p;g.globalAlpha=tr.p;g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2,-H/2)}else if(tr.k==='wipe'){g.beginPath();g.rect(0,0,tr.p*W,H);g.clip()}
-   drawClip(tr.n,0,W,H);g.restore()}
+  if(nx&&SOFT.has(nx.trans)){const d=trDur(c,nx),rem=c.start+c.len-t;if(d>0&&rem<d){const x=clamp(1-rem/d,0,1);tr={k:nx.trans,x,p:ease(x),n:nx,d,lb:-rem}}}
+  let glDone=false;
+  if(tr&&GLT()){const A=offC(0,W,H),B=offC(1,W,H),keep=g;try{g=A.x;g.fillStyle='#000';g.fillRect(0,0,W,H);drawClip(c,lt,W,H);g=B.x;g.fillStyle='#000';g.fillRect(0,0,W,H);drawClip(tr.n,tr.lb,W,H)}finally{g=keep}
+   const o=ChuyenCanh.render(tr.k,A.c,B.c,tr.x,{dir:trDir(tr.n),fps:EXP.on?EXP.fps:60,dur:tr.d});if(o){g.drawImage(o,0,0,W,H);glDone=true}}
+  if(!glDone){const k=tr?(TR2D[tr.k]||tr.k):'';let dx=1,dy=0;if(tr&&tr.k==='lia'){const dd=trDir(tr.n);dx=dd[0];dy=-dd[1]}
+   g.save();if(k==='slide')g.translate(-tr.p*W*dx,-tr.p*H*dy);else if(k==='up')g.translate(0,-tr.p*H);drawClip(c,lt,W,H);g.restore();
+   if(tr){g.save();if(k==='fade')g.globalAlpha=tr.p;else if(k==='slide')g.translate((1-tr.p)*W*dx,(1-tr.p)*H*dy);else if(k==='up')g.translate(0,(1-tr.p)*H);
+    else if(k==='zoom'){const s=1.5-.5*tr.p;g.globalAlpha=tr.p;g.translate(W/2,H/2);g.scale(s,s);g.translate(-W/2,-H/2)}else if(k==='wipe'){g.beginPath();g.rect(0,0,tr.p*W,H);g.clip()}
+    drawClip(tr.n,tr.lb,W,H);g.restore()}}
   if(c.eff==='flash'&&lt<.35){g.globalAlpha=(1-lt/.35)*.85;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.globalAlpha=1}
   looks(t,W,H,u);const dp=dipAt(t);if(dp){g.globalAlpha=dp[1];g.fillStyle=dp[0];g.fillRect(0,0,W,H);g.globalAlpha=1}}
  for(const l of P.layers)drawLayer(l,t,W,H,u);
@@ -779,7 +830,7 @@ function draw(t){
  drawSubs(t,W,H,u);
  drawLogo(W,H);
  if(!exporting)drawSel();
- if(P.fade&&n&&playing){const a=Math.max(1-t/.6,(t-(total-.8))/.8);if(a>0){g.globalAlpha=Math.min(1,a);g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}}}
+ if(P.fade&&n&&(playing||EXP.on)){const a=Math.max(1-t/.6,(t-(total-.8))/.8);if(a>0){g.globalAlpha=Math.min(1,a);g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1}}}
 
 /* ---------- canvas dragging ---------- */
 let cd=null;
@@ -896,7 +947,7 @@ function fillAll(){
  fill('u',P.subStyle);for(const b of $$('.spb'))b.classList.toggle('on',b.dataset.s===P.subStyle.preset);
  fill('g',P.grade);fill('p',P);
  const gk=JSON.stringify(P.grade);for(const b of $$('.pre')){const p=PRE.find(p=>p[0]===b.dataset.pre);b.classList.toggle('on',JSON.stringify({...G0,...p[2]})===gk)}
- $('#estTxt').textContent=total?`Video dài ${fmt(total)}, xuất mất khoảng ${Math.ceil(total+2)} giây.`:''}
+ $('#estTxt').textContent=total?`Video dài ${fmt(total)}.`+(window.VideoEncoder?' Xuất từng khung, thường nhanh hơn thời lượng video trên máy tính; điện thoại có thể lâu hơn một chút.':` Xuất mất khoảng ${Math.ceil(total+2)} giây.`):''}
 function val(el){if(el.type==='checkbox')return el.checked;if(el.type==='range'||el.type==='number'){const v=parseFloat(el.value);return isNaN(v)?undefined:v}if(el.dataset.num)return+el.value;return el.value}
 function fix(o,f){
  if(o===P){if(f==='aspect')setSize(1);if(f==='q')pref('q',P.q);if(f==='fps')pref('fps',P.fps);if(f==='muteSpk')pref('mute',P.muteSpk);return}
@@ -911,12 +962,12 @@ document.addEventListener('input',e=>{const el=e.target;if(el.id==='zoomK'){zoom
  const[o,f]=objOf(el);if(!o||!f)return;const v=val(el);if(v===undefined)return;o[f]=v;out(el);fix(o,f);changed()});
 document.addEventListener('focusin',e=>{const el=e.target;if(el&&el.tagName==='INPUT'&&el.dataset.sid&&!(sel.k==='sub'&&sel.id===el.dataset.sid))select('sub',el.dataset.sid,true)});
 document.addEventListener('change',e=>{const el=e.target;if(el.type!=='number')return;const[o,f]=objOf(el);if(o&&f)setEl(el,o[f])});
-function changed(){lay();schedTL();dirty=true;record();fillAll()}
+function changed(){lay();if(P.audios.some(a=>a.auto==='sfx'))placeAuto();schedTL();dirty=true;record();fillAll()}
 
 /* ---------- history ---------- */
 const hist=[],redoS=[];let recT=0;
 const ser=()=>JSON.stringify(P);
-function norm(p){p.clips=p.clips||[];p.texts=p.texts||[];p.layers=p.layers||[];p.audios=p.audios||[];p.grade={...G0,...(p.grade||{})};if(p.tDur==null)p.tDur=.5;if(p.duck==null)p.duck=true;if(!p.fps)p.fps=30;if(!p.q)p.q=1080;
+function norm(p){if(p.autoTr==null)p.autoTr=true;if(p.autoSfx==null)p.autoSfx=true;p.clips=p.clips||[];p.texts=p.texts||[];p.layers=p.layers||[];p.audios=p.audios||[];p.grade={...G0,...(p.grade||{})};if(p.tDur==null)p.tDur=.5;if(p.duck==null)p.duck=true;if(!p.fps)p.fps=30;if(!p.q)p.q=1080;
  for(const c of p.clips){if(c.rot==null)c.rot=0;if(c.flip==null)c.flip=false;if(!c.eff)c.eff='none';if(!c.bgc)c.bgc='#000000';if(!c.trans)c.trans='none'}
  p.subs=p.subs||[];p.subStyle={...SUB0,...(p.subStyle||{})};
  for(const x of p.texts){if(!x.kind)x.kind='text';if(x.rot==null)x.rot=0;if(!x.loop)x.loop='none'}return p}
@@ -1025,9 +1076,11 @@ async function motionOf(m,onProg){if(m.mot!==undefined)return m.mot;if(m.kind!==
  await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r()}};el.addEventListener('loadeddata',f,{once:true});el.addEventListener('error',f,{once:true});setTimeout(f,8000)});
  if(el.readyState<2){m.mot=null;return null}
  const W=48,H=Math.max(12,Math.round(48*m.h/m.w)),cn=document.createElement('canvas');cn.width=W;cn.height=H;const x=cn.getContext('2d',{willReadFrequently:true});
- const dt=Math.max(.25,m.dur/160),a=[];let prev=null,i=0;
+ const dt=Math.max(.25,m.dur/160),a=[],dxs=[],dys=[],yl=[],g4=[];let prev=null,i=0;
  for(let t=0;t<m.dur-.05;t+=dt,i++){await seekTo(el,t);try{x.drawImage(el,0,0,W,H)}catch(e){}const px=x.getImageData(0,0,W,H).data,gr=new Float32Array(W*H);for(let k=0;k<W*H;k++)gr[k]=px[k*4]*.3+px[k*4+1]*.59+px[k*4+2]*.11;
-  let q=0;if(prev){for(let k=0;k<gr.length;k++)q+=Math.abs(gr[k]-prev[k]);q/=gr.length}a.push(q);prev=gr;if(onProg&&i%12===0)onProg(t/m.dur)}
+  let q=0;if(prev){for(let k=0;k<gr.length;k++)q+=Math.abs(gr[k]-prev[k]);q/=gr.length}a.push(q);
+  const sh=prev?shiftOf(prev,gr,W,H):[0,0];dxs.push(+(sh[0]/W/dt).toFixed(3));dys.push(+(sh[1]/H/dt).toFixed(3));g4.push(grid4(gr,W,H));yl.push(Math.round(g4[g4.length-1].reduce((s2,v2)=>s2+v2,0)/16));
+  prev=gr;if(onProg&&i%12===0)onProg(t/m.dur)}
  const so=[...a].sort((p,q)=>p-q),med=so[Math.floor(so.length/2)]||0,cuts=[];
  const grab=async t=>{await seekTo(el,t);try{x.drawImage(el,0,0,W,H)}catch(e){}const px=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(let k=0;k<W*H;k++)g[k]=px[k*4]*.3+px[k*4+1]*.59+px[k*4+2]*.11;return g};
  const df=(p,q)=>{let s=0;for(let k=0;k<p.length;k++)s+=Math.abs(p[k]-q[k]);return s/p.length};
@@ -1036,7 +1089,13 @@ async function motionOf(m,onProg){if(m.mot!==undefined)return m.mot;if(m.kind!==
   for(let j=0;j<3;j++){const mid=(lo+hi)/2,M=await grab(mid);if(df(M,A)<df(M,B))lo=mid;else hi=mid}
   cuts.push(+((lo+hi)/2).toFixed(2))}
  el.removeAttribute('src');el.load();
- m.mot={dt,a,med,cuts};return m.mot}
+ m.mot={dt,a,med,cuts,dx:dxs,dy:dys,y:yl,g4};return m.mot}
+/* hướng trôi của hình giữa 2 khung (máy lia trái/phải/lên/xuống): dò lệch ±3 điểm ảnh, tinh chỉnh dưới 1 điểm */
+function shiftOf(p,q,W,H){const R=3,sad=new Float64Array(49);let best=Infinity,bx=0,by=0;
+ for(let sy=-R;sy<=R;sy++)for(let sx=-R;sx<=R;sx++){let s2=0;for(let y=R;y<H-R;y++){const o=y*W,o2=(y-sy)*W-sx;for(let x2=R;x2<W-R;x2++)s2+=Math.abs(q[o+x2]-p[o2+x2])}sad[(sy+R)*7+sx+R]=s2;if(s2<best){best=s2;bx=sx;by=sy}}
+ if(!(best<sad[24]*.9))return[0,0];const f=(a1,b1,c1)=>{const d=a1-2*b1+c1;return d>0?.5*(a1-c1)/d:0},ix=(by+R)*7+bx+R;let fx=bx,fy=by;
+ if(bx>-R&&bx<R)fx+=f(sad[ix-1],sad[ix],sad[ix+1]);if(by>-R&&by<R)fy+=f(sad[ix-7],sad[ix],sad[ix+7]);return[fx,fy]}
+function grid4(gr,W,H){const o=new Array(16).fill(0),n=new Array(16).fill(0);for(let y=0;y<H;y++)for(let x2=0;x2<W;x2++){const k=(Math.min(3,y*4/H|0))*4+Math.min(3,x2*4/W|0);o[k]+=gr[y*W+x2];n[k]++}return o.map((v,k)=>Math.round(v/Math.max(1,n[k])))}
 const TEMPO={cham:{sp:1.25,min:.6,max:1.3,hook:1.25,title:2.6,lead:.25,win:2.6},vua:{sp:1.6,min:.3,max:1.1,hook:1,title:2,lead:.15,win:2},nhanh:{sp:0,min:0,max:1,hook:1,title:1.6,lead:.08,win:1.4}};
 const tempoK=()=>TEMPO[P.tempo]||TEMPO.cham;
 function tempoPace(pc){if(!pc)return pc;const k=tempoK();return{...pc,speedMax:k.sp?Math.min(Math.max(1,pc.speedMax||1),k.sp):pc.speedMax,min:(pc.min||0)+k.min,max:(pc.max||4)*k.max,lastMax:pc.lastMax?pc.lastMax*k.max:pc.lastMax,slow:k.sp?Math.max(pc.slow||1,.85):pc.slow,chop:!k.sp}}
@@ -1110,7 +1169,7 @@ async function applyTpl(id){const t=TPLS.find(x=>x.id===id);if(!t||tplBusy)retur
  if(!TEMPO[P.tempo])P.tempo='cham';if(P.vlen==null)P.vlen=30;const K=tempoK();const oldHead=stripTpl();const pc=tempoPace(paceOf(t));
  tplBusy=true;try{
   const vids=[...new Set(P.clips.filter(c=>c.kind==='video').map(c=>c.mediaId))];let k=0;
-  for(const mid of vids){k++;const m=media.get(mid);if(m&&m.mot===undefined){toast(`Đang xem chuyển động video ${k}/${vids.length}…`);await motionOf(m)}}
+  for(const mid of vids){k++;const m=media.get(mid);if(m&&(m.mot===undefined||(m.mot&&!m.mot.dx))){if(m.mot)delete m.mot;toast(`Đang xem chuyển động video ${k}/${vids.length}…`);await motionOf(m)}}
   if($('#tplSplit').checked){for(const c of P.clips.filter(x=>x.kind==='video'))await splitScenes(c,true);
    for(const c of P.clips.filter(x=>x.kind==='video')){const mt=(media.get(c.mediaId)||{}).mot;if(mt)cutDead(c,mt)}}
  }finally{tplBusy=false}
@@ -1142,7 +1201,68 @@ async function applyTpl(id){const t=TPLS.find(x=>x.id===id);if(!t||tplBusy)retur
  if(Array.isArray(t.stickers))for(const k of t.stickers){const s0=k.when==='end'?Math.max(0,total-(k.last||2.5)):0,e0=k.when==='start'?Math.min(total,k.dur||2.5):total;P.texts.push(tplText({font:'Be Vietnam Pro',weight:400,shadow:false,fx:k.fx||'pop',loop:k.loop||'swing'},{kind:'sticker',text:String(k.text||'⭐'),x:k.x??.5,y:k.y??.3,size:k.size||120,start:s0,end:e0}))}
  if(t.sub){const p=SUBP.find(x=>x[0]===t.sub.preset);Object.assign(P.subStyle,SUB0,p?p[2]:{},t.sub,{preset:t.sub.preset||''})}
  if(t.logo&&P.logo){const L=P.logo,m=media.get(L.mediaId);if(t.logo.size)L.size=t.logo.size;if(t.logo.op)L.op=t.logo.op;if(m&&t.logo.pos)cornerPos(L,t.logo.pos,L.size,L.size*cv.width*m.h/m.w/cv.height)}
- P.tplId=t.id;sel={k:'',id:''};changed();renderTpls();seek(0);toast(MOB?`Đã áp mẫu “${t.name}”. Giờ anh sửa chữ bên dưới.`:`Đã áp mẫu “${t.name}”. Chữ mẫu sửa ở mục Chữ.`)}
+ P.tplId=t.id;sel={k:'',id:''};if(P.autoTr)autoTrans();changed();renderTpls();renderMus();
+ if(P.autoSfx)await autoSfx();{const g2=P.audios.find(a=>a.gen);if(g2&&Math.abs((g2.glen||0)-total)>.05)await musMake(false)}
+ seek(0);toast(MOB?`Đã áp mẫu “${t.name}”. Giờ anh sửa chữ bên dưới.`:`Đã áp mẫu “${t.name}”. Chữ mẫu sửa ở mục Chữ.`)}
+
+/* ---------- tự chọn chuyển cảnh theo nội dung từng cảnh ---------- */
+function imgFeat(m){if(m.g4!==undefined)return;try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m.el,0,0,16,16);const d=x.getImageData(0,0,16,16).data,gr=new Float32Array(256);for(let k=0;k<256;k++)gr[k]=d[k*4]*.3+d[k*4+1]*.59+d[k*4+2]*.11;m.g4=grid4(gr,16,16);m.lum=Math.round(m.g4.reduce((a,b)=>a+b,0)/16)}catch(e){m.g4=null}}
+const hexLum=h=>{const n=parseInt(String(h||'#000').slice(1),16)||0;return(n>>16&255)*.3+(n>>8&255)*.59+(n&255)*.11};
+function featAt(c,atEnd){const r={mot:0,dx:0,dy:0,y:null,g:null};
+ if(c.kind==='title'){r.y=(hexLum(c.bg)+hexLum(c.bg2))/2;return r}
+ const m=media.get(c.mediaId);if(!m)return r;
+ if(c.kind==='image'){imgFeat(m);r.y=m.lum??null;r.g=m.g4||null;r.mot=c.motion&&c.motion!=='none'?.6:0;return r}
+ const mo=m.mot;if(!mo||!mo.a||!mo.a.length)return r;const dt=mo.dt,n0=mo.a.length-1,w=Math.min(.7*c.speed,(c.out-c.in)/2),t0=atEnd?c.out-w:c.in,t1=atEnd?c.out:c.in+w;
+ const i0=clamp(Math.floor(t0/dt),0,n0),i1=clamp(Math.ceil(t1/dt),0,n0);let n=0;
+ for(let i=i0;i<=i1;i++){r.mot+=mo.a[i]||0;if(mo.dx){r.dx+=mo.dx[i]||0;r.dy+=mo.dy[i]||0}n++}
+ if(n){r.mot/=n;r.dx/=n;r.dy/=n}r.mot/=Math.max(2,mo.med||2);
+ const iy=clamp(Math.round((atEnd?c.out-.05:c.in+.05)/dt),0,n0);if(mo.y)r.y=mo.y[iy];if(mo.g4)r.g=mo.g4[iy];return r}
+const FLASHY=new Set(['xuyen','sang','nhieu','white']);
+function autoTrans(){const cl=P.clips,n=cl.length;if(n<2)return 0;const tp=P.tempo||'cham';let last='',lastF=-9,alt=0,made=0;
+ for(let i=1;i<n;i++){const a=cl[i-1],b=cl[i],A=featAt(a,true),B=featAt(b,false);let k,dir=null,m=1;
+  const dY=A.y!=null&&B.y!=null?B.y-A.y:0,diff=A.g&&B.g?A.g.reduce((s2,v,j)=>s2+Math.abs(v-B.g[j]),0)/16:40;
+  const hz=Math.abs(A.dx)>=Math.abs(A.dy)*1.3,vt=Math.abs(A.dy)>Math.abs(A.dx)*1.3,pv=hz?Math.abs(A.dx):vt?Math.abs(A.dy):0,busy=Math.max(A.mot,B.mot);
+  if(b.kind==='title'){k=tp==='nhanh'?'mo':'fade';m=1.4}
+  else if(a.tplPos==='head'){k=tp==='cham'?'mo':'xuyen'}
+  else if(b.cont){k=tp==='nhanh'?'none':'mo';m=.7}
+  else if(pv>.08){k='lia';dir=hz?[A.dx<0?1:-1,0]:[0,A.dy<0?-1:1];if(tp==='cham')m=1.15}
+  else if(Math.abs(dY)>60){k=dY>0?'sang':'mo'}
+  else if(busy>1.6){k=tp==='cham'?'mo':tp==='vua'?'zoom':'xuyen'}
+  else if(diff>45){k=tp==='nhanh'?(alt%2?'zoom':'lia'):'mo'}
+  else k=tp==='cham'?'fade':tp==='vua'?(alt%2?'slide':'fade'):(alt%2?'zoom':'lia');
+  if(k==='lia'&&!dir)dir=alt%2?[-1,0]:[1,0];
+  if(k==='slide'&&alt%4===3)dir=[-1,0];
+  if(FLASHY.has(k)&&(i-lastF<3||FLASHY.has(last))){k=tp==='cham'?'mo':'zoom';dir=null}
+  if(FLASHY.has(k))lastF=i;
+  b.trans=k;if(dir&&(k==='lia'||k==='slide'))b.tdir=dir;else delete b.tdir;if(m!==1)b.tdm=m;else delete b.tdm;last=k;alt++;made++}
+ return made}
+async function needMotion(){const vids=[...new Set(P.clips.filter(c=>c.kind==='video').map(c=>c.mediaId))];let k=0;
+ for(const mid of vids){k++;const m=media.get(mid);if(m&&(m.mot===undefined||(m.mot&&!m.mot.dx))){if(m.mot)delete m.mot;toast(`Đang xem hướng chuyển động video ${k}/${vids.length}…`);await motionOf(m)}}}
+/* ---------- tiếng chuyển cảnh tự động: đỉnh tiếng vút rơi đúng giữa chuyển cảnh ---------- */
+const TRSFX={lia:['whoosh',.9],slide:['whoosh',.7],up:['whoosh',.7],zoom:['swish',.6],xuyen:['zoom',.85],wipe:['swish',.5],tron:['pop',.45],sang:['shimmer',.5],nhieu:['glitch',.55],mo:['airy',.45],white:['impact',.5]};
+function placeAuto(){let gone=false;for(const a of P.audios){if(a.auto!=='sfx')continue;const i=P.clips.findIndex(c=>c.id===a.clip),b=P.clips[i];if(!b||i<1||!TRSFX[b.trans]){a.dead=true;gone=true;continue}
+  const d=trDur(P.clips[i-1],b),hit=b.trans==='white'?b.start:b.start-d/2;a.at=+Math.max(0,hit-(a.peak||0)).toFixed(3)}
+ if(gone)P.audios=P.audios.filter(a=>!a.dead)}
+async function autoSfx(){if(!window.NhacAI)return 0;P.audios=P.audios.filter(a=>a.auto!=='sfx');const made={};let n=0;
+ for(let i=1;i<P.clips.length;i++){const b=P.clips[i],m=TRSFX[b.trans];if(!m)continue;const pan=(b.trans==='lia'||b.trans==='slide')?-(trDir(b)[0]||0):0,key=m[0]+pan;
+  if(!made[key]){const r=NhacAI.sfx(m[0],{pan,len:m[0]==='whoosh'?clamp(trDur(P.clips[i-1],b)*1.9,.45,.9):undefined,seed:i+3}),md=await addVoiceMedia(new Blob([NhacAI.wav(r.L,r.R,r.sr)],{type:'audio/wav'}),'Tiếng '+((SFX.find(x=>x[0]===m[0])||[0,'gió nhẹ'])[1]).toLowerCase());if(!md)continue;made[key]={md,peak:r.peak}}
+  const c=made[key];P.audios.push({id:uid(),mediaId:c.md.id,type:'sfx',auto:'sfx',clip:b.id,peak:c.peak,at:0,from:0,len:0,vol:+(m[1]*(P.tempo==='cham'?.8:1)).toFixed(2),fin:0,fout:0,loop:false});n++}
+ placeAuto();changed();return n}
+/* ---------- nhạc nền tự sáng tác ---------- */
+const MUSDEF={mood:'piano',sale:'banhang',cine:'dienanh',fast:'congnghe',retro:'piano',asmr:'lofi',phache:'lofi',songngu:'lofi',congthuc:'acoustic',kechuyen:'acoustic',amcung:'lofi',quatang:'acoustic',sosanh:'lofi'};
+const musStyle=()=>P.musStyle||MUSDEF[P.tplId]||'lofi';
+function renderMus(){const st=window.NhacAI?NhacAI.styles:[];const cur=musStyle();for(const el of $$('.musSt'))el.innerHTML=st.map(x=>`<button class="b sm" data-act="musSty" data-v="${x.id}" aria-pressed="${x.id===cur}">${x.name}</button>`).join('')}
+let musBusy=false;
+async function musMake(again){if(musBusy)return;const hs=$$('.musHint'),say=t=>hs.forEach(h=>h.textContent=t);
+ if(!window.NhacAI)return toast('Bản này chưa có máy tạo nhạc');if(!P.clips.length||total<2)return toast('Thêm video trước rồi tạo nhạc khớp độ dài');if(playing)stop();
+ musBusy=true;say('Đang sáng tác nhạc cho đúng '+fmt(total)+'…');await new Promise(r=>setTimeout(r,40));
+ try{if(again||!P.musSeed)P.musSeed=1+((Math.random()*1e6)|0);const cuts=P.clips.slice(1).map((c,i)=>c.start-trDur(P.clips[i],c)/2);
+  const st=musStyle(),r=NhacAI.render({style:st,dur:total,seed:P.musSeed,cuts}),f=new File([NhacAI.wav(r.L,r.R,r.sr)],'Nhạc '+r.name+'.wav',{type:'audio/wav'});
+  P.audios=P.audios.filter(a=>a.type!=='music');const a=await addAudio(f,'music','Nhạc tự tạo: '+r.name);
+  if(a){a.vol=.55;a.fin=0;a.fout=.15;a.loop=false;a.gen=st;a.glen=+total.toFixed(2);changed()}
+  say(`Đã sáng tác “${r.name}”, ${Math.round(r.bpm)} nhịp/phút, dài đúng ${fmt(total)}, phách rơi vào chỗ chuyển cảnh, hợp âm cuối ngân tới hết video. Bấm “Đổi bài khác” nếu chưa ưng.`);toast('Đã tạo nhạc nền khớp video')}
+ catch(e){say('Chưa tạo được nhạc: '+(e&&e.message||e))}finally{musBusy=false;renderMus()}}
+async function refit(){if(P.autoTr)autoTrans();placeAuto();if(P.autoSfx)await autoSfx();const g2=P.audios.find(a=>a.gen);if(g2&&Math.abs((g2.glen||0)-total)>.05){P.musStyle=P.musStyle||g2.gen;await musMake(false)}}
 function unTpl(){if(playing)stop();const old=stripTpl();if(old)shiftAll(-old);P.grade={...G0};P.fx='none';P.tplId='';for(const c of P.clips){c.trans='none';c.eff='none'}sel={k:'',id:''};changed();renderTpls();toast('Đã gỡ mẫu, Ctrl+Z để lấy lại')}
 const okColor=c=>/^#[0-9a-f]{3,8}$/i.test(String(c).trim());
 function showTempo(){for(const b of $$('[data-act=tempo]'))b.setAttribute('aria-pressed',String(b.dataset.v===(P.tempo||'cham')));const vl=P.vlen==null?30:P.vlen;for(const b of $$('[data-act=vlen]'))b.setAttribute('aria-pressed',String(+b.dataset.v===vl))}
@@ -1173,8 +1293,13 @@ const ACT={
  center:()=>{const c=selClip();if(c){c.px=0;c.py=0;c.zoom=1;changed()}},
  rot:()=>{const c=selClip();if(c){c.rot=((c.rot||0)+90)%360;changed()}},
  applyAll:()=>{const c=selClip();if(!c)return;let n=0;for(const x of P.clips)if(x.kind==='image'&&x!==c){x.fit=c.fit;x.motion=c.motion;x.eff=c.eff;x.trans=P.clips.indexOf(x)?c.trans:'none';x.dur=c.dur;x.zoom=c.zoom;n++}P.imgDur=c.dur;changed();toast(`Đã áp cho ${n} ảnh khác`)},
- trans:b=>{const c=selClip();if(!c)return;c.trans=b.dataset.v;changed();if(c.trans!=='none')seek(Math.max(0,c.start-Math.min(P.tDur,.8)-.2))},
- transAll:()=>{const c=selClip();if(!c)return;P.clips.forEach((x,i)=>{if(i)x.trans=c.trans});changed();toast('Đã áp chuyển cảnh cho mọi clip')},
+ trans:b=>{const c=selClip();if(!c)return;c.trans=b.dataset.v;delete c.tdm;if(c.trans!=='lia'&&c.trans!=='slide')delete c.tdir;changed();if(P.audios.some(a=>a.auto==='sfx'))autoSfx();if(c.trans!=='none')seek(Math.max(0,c.start-Math.min(P.tDur,.8)-.2))},
+ transAll:()=>{const c=selClip();if(!c)return;P.clips.forEach((x,i)=>{if(i){x.trans=c.trans;delete x.tdm;if(c.tdir)x.tdir=c.tdir;else delete x.tdir}});changed();if(P.audios.some(a=>a.auto==='sfx'))autoSfx();toast('Đã áp chuyển cảnh cho mọi clip')},
+ transAuto:async()=>{if(P.clips.length<2)return toast('Cần ít nhất 2 clip');if(playing)stop();await needMotion();const n2=autoTrans();changed();if(P.autoSfx)await autoSfx();toast(`Đã chọn chuyển cảnh cho ${n2} chỗ nối theo nội dung từng cảnh`)},
+ sfxAuto:async()=>{const n2=await autoSfx();toast(n2?`Đã thêm ${n2} tiếng chuyển cảnh, khớp đúng giữa mỗi lần chuyển`:'Chưa có chuyển cảnh nào cần tiếng (cắt thẳng thì không thêm)')},
+ sfxOff:()=>{const n2=P.audios.filter(a=>a.auto==='sfx').length;P.audios=P.audios.filter(a=>a.auto!=='sfx');changed();toast(n2?`Đã bỏ ${n2} tiếng chuyển cảnh tự động`:'Chưa có tiếng chuyển cảnh tự động')},
+ voiceLab:()=>{if(window.GiongAnh)GiongAnh.open();else toast('Bản này chưa có Phòng thu giọng')},
+ musMake:()=>musMake(false),musAgain:()=>musMake(true),musSty:b=>{P.musStyle=b.dataset.v;renderMus();if(P.audios.some(a=>a.gen))musMake(true);else toast('Đã chọn kiểu nhạc. Bấm “Tạo nhạc khớp video”.')},
  jn:b=>{select('clip',b.dataset.id,true);setTimeout(()=>$('#trSec').scrollIntoView({block:'nearest',behavior:'smooth'}),50)},
  pick:b=>select(b.dataset.k2,b.dataset.id,true),
  sty:b=>{const x=selText();if(x){Object.assign(x,STY[b.dataset.s]);changed()}},
@@ -1246,7 +1371,7 @@ function addAudio(f,type,name){return new Promise(res=>{const url=URL.createObje
   const music=type==='music',a={id:uid(),mediaId:m.id,type,at:music?0:stStart(),from:0,len:0,vol:music?.8:1,fin:music?1:0,fout:music?2.5:(type==='voice'?.3:0),loop:music};
   P.audios.push(a);sel={k:'audio',id:a.id};changed();tab('audio');peaks(f,m);toast(music?'Đã thêm nhạc nền':type==='voice'?'Đã thêm lồng tiếng tại đầu phát':'Đã thêm hiệu ứng âm thanh tại đầu phát');res(a)};
  el.onerror=()=>{if(done)return;done=true;toast(`Không đọc được âm thanh “${name||f.name||''}”`);res(null)};el.src=url})}
-async function makeSfx(kind){const sr=44100,len={ting:1.3,pop:.3,whoosh:.9,boom:1.3,click:.1}[kind]||.5,oc=new OfflineAudioContext(1,Math.ceil(sr*len),sr),out=oc.createGain();out.connect(oc.destination);
+async function makeSfx(kind){if(window.NhacAI){const r=NhacAI.sfx(kind,{});return new Blob([NhacAI.wav(r.L,r.R,r.sr)],{type:'audio/wav'})}const sr=44100,len={ting:1.3,pop:.3,whoosh:.9,boom:1.3,click:.1}[kind]||.5,oc=new OfflineAudioContext(1,Math.ceil(sr*len),sr),out=oc.createGain();out.connect(oc.destination);
  const noise=()=>{const b=oc.createBuffer(1,Math.ceil(sr*len),sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=oc.createBufferSource();s.buffer=b;return s};
  const tone=(f,t0,dur,vol,type,f2)=>{const o=oc.createOscillator(),gn=oc.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur*.8);gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol,t0+.005);gn.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(gn);gn.connect(out);o.start(t0);o.stop(t0+dur+.02)};
  if(kind==='ting'){for(const t0 of[0,.2]){tone(1760,t0,.9,.32);tone(2637,t0,.6,.12)}}
@@ -1283,7 +1408,7 @@ function pickMime(){if(!window.MediaRecorder)return'';for(const m of['video/mp4;
 let rec=null,recCancel=false,outBlob=null,outURL='',leftTab=false;
 document.addEventListener('visibilitychange',()=>{if(exporting&&document.hidden)leftTab=true});
 function ready0(){const c=P.clips[0];if(!c||c.kind!=='video')return Promise.resolve();const v=V(c);return new Promise(r=>{let ok=false;const fin=()=>{if(!ok){ok=true;r()}};v.el.addEventListener('seeked',fin,{once:true});v.el.currentTime=c.in;if(v.el.readyState>=2)setTimeout(fin,150);setTimeout(fin,3000)})}
-async function exportVideo(){
+async function exportRealtime(){
  if(exporting)return;if(!P.clips.length)return toast('Chưa có clip nào để xuất');unlockMedia();lastProg=0;$('#recKick').hidden=true;
  const mime=pickMime();if(!mime||!cv.captureStream)return toast('Trình duyệt này không ghi được video. Anh mở bằng Chrome hoặc Edge bản mới nhé.');
  ensureAudio();if(!actx||!recDest)return toast('Trình duyệt đang chặn âm thanh, anh bấm Xuất video lại một lần nữa');
@@ -1311,6 +1436,114 @@ async function exportVideo(){
  $('#outV').src=outURL;$('#out').hidden=false;$('#saveHint').textContent='';
  $('#outInfo').textContent=`${type.includes('mp4')?'MP4':'WebM'} · ${res} · ${fps} hình/giây · ${fmt(total)} · ${(outBlob.size/1048576).toFixed(1)} MB`;
  if(MOB)mobDone();tab('export');toast(leftTab?'Xuất xong, nhưng lúc nãy anh rời tab nên video có thể bị đứng hình. Nên xuất lại.':(MOB?'Xuất xong, bấm “Lưu vào máy” hoặc “Chia sẻ”':'Xuất xong, bấm “Lưu về máy”'))}
+
+/* ---------- xuất chuẩn: dựng từng khung hình rồi mã hóa (WebCodecs + Mediabunny) ----------
+   Không ghi theo thời gian thực nên không giật, không rớt khung, không đứng hình khi điện thoại bận.
+   Âm thanh trộn riêng (OfflineAudioContext) đúng tới từng mẫu, giữ cao độ khi clip tăng tốc. */
+let MBP=null;
+function mbLoad(){if(MBP)return MBP;MBP=(async()=>{if(!window.Mediabunny)await loadScript('lib/mediabunny.min.js');if(!window.Mediabunny)throw new Error('không tải được bộ mã hóa');return window.Mediabunny})().catch(e=>{MBP=null;throw e});return MBP}
+const tick0=()=>new Promise(r=>setTimeout(r,0));
+function recUI(txt,f){$('#recTxt').textContent=txt;$('#recFill').style.width=Math.round(clamp(f,0,1)*100)+'%'}
+/* giữ cao độ khi đổi tốc độ (WSOLA): giọng nói, tiếng động không bị "chuột kêu" */
+function wsola(chs,sr,speed){const N=Math.round(sr*.042)&~1,Hs=N>>1,Ha=Hs*speed,tol=Math.round(sr*.009),inL=chs[0].length,outL=Math.max(1,Math.floor(inL/speed)),win=new Float32Array(N);
+ for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);const out=chs.map(()=>new Float32Array(outL+N)),mono=new Float32Array(inL);for(const c of chs)for(let i=0;i<inL;i++)mono[i]+=c[i];
+ let prev=0;for(let k=0;k*Hs<outL;k++){const nom=Math.round(k*Ha);let pos=nom;
+  if(k>0){const ref=prev+Hs;let best=-Infinity;for(let d=-tol;d<=tol;d+=2){const p=nom+d;if(p<0||p+N>=inL)continue;let s2=0;for(let i=0;i<Hs;i+=6)s2+=mono[ref+i]*mono[p+i];if(s2>best){best=s2;pos=p}}}
+  if(pos+N>=inL)pos=Math.max(0,inL-N-1);for(let ch=0;ch<chs.length;ch++){const o=out[ch],x=chs[ch],b0=k*Hs;for(let i=0;i<N&&b0+i<o.length;i++)o[b0+i]+=x[pos+i]*win[i]}prev=pos}
+ return out.map(o=>o.subarray(0,outL))}
+async function decodeMB(md,sr){const M=await mbLoad(),inp=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(md.blob)}),tr=await inp.getPrimaryAudioTrack();if(!tr||!(await tr.canDecode()))return null;
+ const parts=[];let n=0,ch=2,rate=sr;for await(const w of new M.AudioBufferSink(tr).buffers()){parts.push(w);n+=w.buffer.length;ch=Math.min(2,w.buffer.numberOfChannels);rate=w.buffer.sampleRate}
+ if(!n)return null;const ab=new AudioBuffer({length:n,numberOfChannels:ch,sampleRate:rate});let o=0;for(const w of parts){for(let c=0;c<ch;c++)ab.copyToChannel(w.buffer.getChannelData(Math.min(c,w.buffer.numberOfChannels-1)),c,o);o+=w.buffer.length}return ab}
+async function mixOffline(sr){const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,len=Math.max(1,Math.ceil(total*sr)),oc=new OAC(2,len,sr),bus=oc.createGain(),lim=oc.createDynamicsCompressor();
+ lim.threshold.value=-2.5;lim.knee.value=4;lim.ratio.value=12;lim.attack.value=.002;lim.release.value=.12;bus.connect(lim);lim.connect(oc.destination);
+ if(P.fade&&total>1.4){bus.gain.setValueAtTime(0,0);bus.gain.linearRampToValueAtTime(1,.4);bus.gain.setValueAtTime(1,total-.8);bus.gain.linearRampToValueAtTime(0,total)}
+ const dec=new Map(),decode=async mid=>{if(dec.has(mid))return dec.get(mid);const md=media.get(mid);let ab=null;if(md&&md.blob){try{ab=await oc.decodeAudioData(await md.blob.arrayBuffer())}catch(e){try{ab=await decodeMB(md,sr)}catch(e2){ab=null}}}dec.set(mid,ab);return ab};
+ const curve=(n,f)=>{const a=new Float32Array(Math.max(2,n));for(let i=0;i<a.length;i++)a[i]=f(i/(a.length-1));return a};
+ /* tiếng gốc của từng clip, đan chéo trong lúc chuyển cảnh */
+ for(let i=0;i<P.clips.length;i++){const c=P.clips[i];if(c.kind!=='video')continue;const vol=(c.vol??1)*P.origVol;if(vol<=.001)continue;const ab=await decode(c.mediaId);if(!ab)continue;
+  const pc=P.clips[i-1],nx=P.clips[i+1],dIn=pc&&SOFT.has(c.trans)?trDur(pc,c):0,dOut=nx&&SOFT.has(nx.trans)?trDur(c,nx):0;
+  let t0=c.start-dIn,s0=c.in-dIn*c.speed;if(s0<0){t0-=s0/c.speed;s0=0}const s1=Math.min(c.out,ab.duration);if(s1-s0<.03)continue;
+  let buf=ab,off=s0;const dur=(s1-s0)/c.speed;
+  if(Math.abs(c.speed-1)>.01){const a0=Math.floor(s0*ab.sampleRate),a1=Math.min(ab.length,Math.ceil(s1*ab.sampleRate)),chs=[];for(let k=0;k<ab.numberOfChannels;k++)chs.push(ab.getChannelData(k).subarray(a0,a1));
+   const st=wsola(chs,ab.sampleRate,c.speed);buf=oc.createBuffer(st.length,st[0].length,ab.sampleRate);st.forEach((x,k)=>buf.copyToChannel(x,k));off=0;await tick0()}
+  const src=oc.createBufferSource(),gn=oc.createGain();src.buffer=buf;src.connect(gn);gn.connect(bus);
+  let fi=dIn>0?dIn:.05,fo=dOut>0?dOut:.05;if(fi+fo>dur){const k=dur/(fi+fo)*.98;fi*=k;fo*=k}
+  gn.gain.setValueAtTime(0,0);gn.gain.setValueCurveAtTime(curve(64,x=>vol*(dIn>0?Math.sin(x*Math.PI/2):x)),Math.max(0,t0),fi);
+  gn.gain.setValueAtTime(vol,Math.max(0,t0)+fi);gn.gain.setValueCurveAtTime(curve(64,x=>vol*(dOut>0?Math.cos(x*Math.PI/2):1-x)),Math.max(0,t0+dur-fo),fo);
+  src.start(Math.max(0,t0),off,dur)}
+ /* nhạc nền, lồng tiếng, hiệu ứng; nhạc tự hạ khi có giọng nói */
+ const R=100,nv=Math.ceil(total*R)+2,va=new Float32Array(nv);
+ for(const a of P.audios)if(a.type==='voice'){const[s2,e2]=aSpan(a);for(let k=Math.floor(s2*R);k<Math.min(nv,Math.ceil(e2*R));k++)va[k]=1}
+ const duck=new Float32Array(nv);{let d=1;for(let k=0;k<nv;k++){const want=P.duck&&va[k]?.25:1;d=want<d?want+(d-want)*.82:want+(d-want)*.96;duck[k]=d}}
+ for(const a of P.audios){const ab=await decode(a.mediaId);if(!ab)continue;const[s2,e2]=aSpan(a),L=ab.duration-a.from;if(L<=.05||e2<=s2)continue;
+  const src=oc.createBufferSource(),gn=oc.createGain();src.buffer=ab;src.connect(gn);gn.connect(bus);
+  const n=Math.max(2,Math.ceil((e2-s2)*R)),cv2=new Float32Array(n);
+  for(let k=0;k<n;k++){const t=s2+(e2-s2)*k/(n-1),env=Math.min(1,a.fin>0?(t-s2)/a.fin:1,a.fout>0?(e2-t)/a.fout:1),dk=a.type==='music'?duck[clamp(Math.round(t*R),0,nv-1)]:1;cv2[k]=clamp(a.vol*Math.max(0,env)*dk,0,3)}
+  gn.gain.setValueAtTime(0,0);gn.gain.setValueCurveAtTime(cv2,s2,e2-s2);
+  if(a.loop&&L<e2-s2){src.loop=true;src.loopStart=a.from;src.loopEnd=ab.duration;src.start(s2,a.from);src.stop(e2)}else src.start(s2,a.from,Math.min(e2-s2,L))}
+ const out=await oc.startRendering();try{normLoud(out,-14)}catch(e){console.warn(e)}return out}
+/* chuẩn độ to -14 LUFS (mức TikTok, Facebook, YouTube dùng), chặn đỉnh -1 dBFS: video nào xuất ra cũng to đều, không vỡ tiếng */
+function normLoud(ab,target){if(ab.sampleRate!==48000)return;const L=ab.getChannelData(0),R=ab.numberOfChannels>1?ab.getChannelData(1):L,n=L.length,blk=19200,hop=4800;if(n<blk)return;
+ const kw=x=>{const y=new Float32Array(x.length);let a1=0,a2=0,b1=0,b2=0,c1=0,c2=0,d1=0,d2=0;for(let i=0;i<x.length;i++){const v=x[i],s1=1.53512485958697*v-2.69169618940638*a1+1.19839281085285*a2+1.69065929318241*b1-.73248077421585*b2;a2=a1;a1=v;b2=b1;b1=s1;
+  const s2=s1-2*c1+c2+1.99004745483398*d1-.99007225036621*d2;c2=c1;c1=s1;d2=d1;d1=s2;y[i]=s2}return y};
+ const kl=kw(L),kr=R===L?kl:kw(R),pw=[];for(let i=0;i+blk<=n;i+=hop){let q=0;for(let j=i;j<i+blk;j++)q+=kl[j]*kl[j]+(R===L?0:kr[j]*kr[j]);pw.push(q/blk)}
+ const lu=p=>-.691+10*Math.log10(p),g1=pw.filter(p=>lu(p)>-70);if(!g1.length)return;const m1=g1.reduce((a,b)=>a+b,0)/g1.length,g2=g1.filter(p=>lu(p)>lu(m1)-10),I=lu(g2.reduce((a,b)=>a+b,0)/g2.length);
+ const gain=Math.pow(10,clamp(target-I,-12,9)/20);for(let i=0;i<n;i++){L[i]*=gain;if(R!==L)R[i]*=gain}if(window.NhacAI&&NhacAI.limit)NhacAI.limit(L,R===L?new Float32Array(n):R,.89)}
+/* lên kế hoạch khung hình: mỗi khung cần hình nào của video nào, ở giây nào */
+function framePlan(fps,NF){const keys=new Map(),plan=new Array(NF);
+ const need=(f,key,mid,ts)=>{let k=keys.get(key);if(!k){k={key,mid,ts:[],f0:f,f1:f};keys.set(key,k)}k.f1=f;const last=k.ts.length?k.ts[k.ts.length-1]:-1;k.ts.push(Math.max(last,ts));(plan[f]||(plan[f]=[])).push(key)};
+ for(let f=0;f<NF;f++){const t=f/fps,i=idxAt(t),c=P.clips[i];if(!c)continue;
+  if(c.kind==='video')need(f,c.id,c.mediaId,Math.max(0,Math.min(c.out-.001,c.in+(t-c.start)*c.speed)));
+  const nx=P.clips[i+1];if(nx&&nx.kind==='video'&&SOFT.has(nx.trans)){const d=trDur(c,nx),rem=c.start+c.len-t;if(d>0&&rem<d)need(f,nx.id,nx.mediaId,preT(nx,rem))}
+  for(const l of P.layers){if(l.kind!=='video'||t<l.start||t>l.end)continue;const md=media.get(l.mediaId),x=l.in+(t-l.start);if(md&&x<md.dur)need(f,'L'+l.id,l.mediaId,x)}}
+ return{keys,plan}}
+async function openSink(M,k,maxDim){const md=media.get(k.mid);if(!md)return null;
+ try{const inp=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(md.blob)}),tr=await inp.getPrimaryVideoTrack();
+  if(tr&&await tr.canDecode()){const dw=(tr.getDisplayWidth?await tr.getDisplayWidth():tr.displayWidth)||md.w,dh=(tr.getDisplayHeight?await tr.getDisplayHeight():tr.displayHeight)||md.h,sc=Math.min(1,maxDim/Math.max(dw,dh));
+   const sink=new M.CanvasSink(tr,{width:Math.max(2,Math.round(dw*sc/2)*2),height:Math.max(2,Math.round(dh*sc/2)*2),fit:'fill',poolSize:3}),gen=sink.canvasesAtTimestamps(k.ts);let last=null;
+   return{next:async()=>{const r=await gen.next();if(r&&r.value&&r.value.canvas){const c=r.value.canvas;last={el:c,w:c.width,h:c.height}}return last},close:()=>{try{gen.return()}catch(e){}}}}}catch(e){console.warn('Không giải mã nhanh được, dùng cách tua',e)}
+ /* dự phòng: tua thẻ video tới đúng từng khung */
+ const el=mkVideo(md.url);await new Promise(r=>{if(el.readyState>=1)return r();el.addEventListener('loadedmetadata',r,{once:true});setTimeout(r,5000)});let i=0;
+ return{next:async()=>{const t=k.ts[i++];if(t!=null&&Math.abs(el.currentTime-t)>1e-3)await seekTo(el,t);return el.readyState>=2?{el,w:el.videoWidth,h:el.videoHeight}:null},close:()=>{el.removeAttribute('src');el.load()}}}
+async function exportFast(){
+ const M=await mbLoad();const fps=P.fps>=60?60:30,k=P.q>=1080?1.5:1;
+ if(playing)stop();exporting=true;recCancel=false;leftTab=false;document.body.classList.add('busy');$('#recbar').hidden=false;$('#recKick').hidden=true;$('#out').hidden=true;recUI('Đang chuẩn bị xuất…',0);
+ let output=null,sinks=[],res='';
+ try{
+  setSize(k);const W=cv.width,H=cv.height;res=W+'×'+H;const vb=Math.round((k>1?14e6:7e6)*(fps>30?1.4:1));
+  try{await document.fonts.ready}catch(e){}
+  const vc=await M.getFirstEncodableVideoCodec(['avc','vp9','vp8'],{width:W,height:H,bitrate:vb,frameRate:fps});if(!vc)throw new Error('máy không mã hóa được video');
+  const mp4=vc==='avc';let ac=null;
+  if(mp4){if(await M.canEncodeAudio('aac',{numberOfChannels:2,sampleRate:48000,bitrate:192e3}))ac='aac';else{try{if(!window.MediabunnyAacEncoder)await loadScript('lib/mediabunny-aac-encoder.min.js');MediabunnyAacEncoder.registerAacEncoder();ac='aac'}catch(e){console.warn(e)}}}
+  else if(await M.canEncodeAudio('opus',{numberOfChannels:2,sampleRate:48000,bitrate:160e3}))ac='opus';
+  recUI('Đang trộn âm thanh…',.02);await tick0();
+  const mix=ac?await mixOffline(48000):null;if(recCancel)throw new Error('cancel');
+  output=new M.Output({format:mp4?new M.Mp4OutputFormat({fastStart:'in-memory'}):new M.WebMOutputFormat(),target:new M.BufferTarget()});
+  const vs=new M.CanvasSource(cv,{codec:vc,bitrate:vb,keyFrameInterval:1,latencyMode:'quality'});output.addVideoTrack(vs,{frameRate:fps});
+  let as=null;if(mix){as=new M.AudioBufferSource({codec:ac,bitrate:ac==='aac'?192e3:160e3});output.addAudioTrack(as)}
+  await output.start();
+  const NF=Math.max(1,Math.round(total*fps)),{keys,plan}=framePlan(fps,NF),sm=new Map(),ends=new Map();for(const k2 of keys.values())(ends.get(k2.f1)||ends.set(k2.f1,[]).get(k2.f1)).push(k2.key);
+  EXP.on=true;EXP.fps=fps;EXP.frames=new Map();let aDone=0;const aSR=48000,t0=performance.now();
+  for(let f=0;f<NF;f++){if(recCancel)throw new Error('cancel');const t=f/fps;
+   for(const key of plan[f]||[]){let s2=sm.get(key);if(s2===undefined){s2=await openSink(M,keys.get(key),Math.max(W,H)*1.15);sm.set(key,s2);if(s2)sinks.push(s2)}if(!s2)continue;const fr=await s2.next();if(fr)EXP.frames.set(key,fr)}
+   T=t;draw(t);await vs.add(t,1/fps);
+   for(const key of ends.get(f)||[]){const s2=sm.get(key);if(s2){s2.close();sinks.splice(sinks.indexOf(s2),1)}sm.set(key,null);EXP.frames.delete(key)}
+   if(mix&&(t+1/fps>=aDone||f===NF-1)){const end=f===NF-1?mix.length:Math.min(mix.length,Math.round((aDone+1)*aSR)),st=Math.round(aDone*aSR);if(end>st){const ch=new AudioBuffer({length:end-st,numberOfChannels:2,sampleRate:aSR});for(let c=0;c<2;c++)ch.copyToChannel(mix.getChannelData(Math.min(c,mix.numberOfChannels-1)).subarray(st,end),c);await as.add(ch)}aDone=end/aSR}
+   if(f%6===0){const el=(performance.now()-t0)/1000,left=f?el/f*(NF-f):0;recUI(`Đang dựng khung ${f+1}/${NF}`+(f>20?` · còn khoảng ${Math.ceil(left)} giây`:''),.06+.92*f/NF);await tick0()}}
+  recUI('Đang đóng gói video…',.99);await output.finalize();
+  const blob=new Blob([output.target.buffer],{type:mp4?'video/mp4':'video/webm'});
+  finishOut(blob,res,fps,(performance.now()-t0)/1000);return true}
+ catch(e){if(output)try{await output.cancel()}catch(_){}
+  if(e&&e.message==='cancel'){endFast();toast('Đã hủy xuất');return true}throw e}
+ finally{for(const s2 of sinks)s2.close();EXP.on=false;EXP.frames=null;if(exporting)endFast()}}
+function endFast(){exporting=false;document.body.classList.remove('busy');$('#recbar').hidden=true;setSize(1);T=0;frameAt(0);tls.scrollLeft=0;dirty=true}
+function finishOut(blob,res,fps,secs){endFast();outBlob=blob;if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(outBlob);const type=blob.type;
+ $('#outV').src=outURL;$('#out').hidden=false;$('#saveHint').textContent='';
+ $('#outInfo').textContent=`${type.includes('mp4')?'MP4':'WebM'} · ${res} · ${fps} hình/giây · ${fmt(total)} · ${(outBlob.size/1048576).toFixed(1)} MB · dựng từng khung, không rớt hình`+(secs?` · xuất mất ${Math.round(secs)} giây`:'');
+ if(MOB)mobDone();tab('export');toast(MOB?'Xuất xong, bấm “Lưu vào máy” hoặc “Chia sẻ”':'Xuất xong, bấm “Lưu về máy”')}
+async function exportVideo(){if(exporting)return;if(!P.clips.length)return toast('Chưa có clip nào để xuất');
+ if(window.VideoEncoder&&window.VideoFrame&&window.AudioBuffer){try{if(await exportFast())return}catch(e){console.warn('Xuất từng khung lỗi, chuyển sang cách ghi trực tiếp',e);EXP.on=false;if(exporting)endFast();toast('Máy này chưa xuất từng khung được ('+(e&&e.message||e)+'), chuyển sang cách ghi trực tiếp…');await new Promise(r=>setTimeout(r,800))}}
+ return exportRealtime()}
 function cancelExport(){if(!exporting)return;recCancel=true;onEnd=null;stop();if(rec&&rec.state!=='inactive')rec.stop()}
 async function saveBlob(blob,name,ext){
  if(MOB||matchMedia('(pointer:coarse)').matches){try{const f=new File([blob],name,{type:blob.type.split(';')[0]});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return'ok'}}catch(e){if(e&&e.name==='AbortError')return'cancel'}}
@@ -1353,30 +1586,33 @@ async function setupDesktop(){try{if(!window.claude||!window.claude.use)return;c
  else if(st==='installed'&&d.install.open){b.hidden=false;b.textContent='Mở ứng dụng';b.onclick=()=>d.install.open().catch(()=>{})}}catch(e){}}
 
 /* ---------- lồng tiếng AI (Piper, chạy ngay trong trình duyệt) ---------- */
-const PIPER={base:'tts/',voice:'vi_VN-vais1000-medium',ready:null,sess:null,cfg:null,wasm:null,data:null};
+const PIPER={base:'tts/',voice:'vi_VN-vais1000-medium',core:null,ready:null,sess:null,cfg:null,wasm:null,data:null,mine:null,mineReady:null};
+addEventListener('giong-model',()=>{PIPER.mine=null;PIPER.mineReady=null});
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('không tải được '+src));document.head.appendChild(s)})}
 async function fetchBuf(url,onp){const r=await fetch(url);if(!r.ok)throw new Error('tải '+url.split('/').pop()+' lỗi '+r.status);const n=+r.headers.get('content-length')||0;if(!r.body||!onp)return new Uint8Array(await r.arrayBuffer());
  const rd=r.body.getReader(),ps=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;ps.push(value);got+=value.length;onp(got,n)}const out=new Uint8Array(got);let o=0;for(const q of ps){out.set(q,o);o+=q.length}return out}
+function piperCore(onp){if(PIPER.core)return PIPER.core;PIPER.core=(async()=>{const B=PIPER.base;
+  if(!window.ort)await loadScript(B+'ort.wasm.min.js');ort.env.wasm.wasmPaths=new URL(B,location.href).href;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;
+  if(!window.createPiperPhonemize)await loadScript(B+'piper_phonemize.js');PIPER.wasm=await fetchBuf(B+'piper_phonemize.wasm');PIPER.data=await fetchBuf(B+'piper_phonemize.data',onp);return true})().catch(e=>{PIPER.core=null;throw e});return PIPER.core}
 function piperInit(onp){if(PIPER.ready)return PIPER.ready;PIPER.ready=(async()=>{
-  const B=PIPER.base,tot=95e6;let base=0;const prog=k=>(g,n)=>onp&&onp(Math.min(.99,(base+g)/tot));
-  if(!window.ort)await loadScript(B+'ort.wasm.min.js');
-  ort.env.wasm.wasmPaths=new URL(B,location.href).href;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;
-  PIPER.cfg=await(await fetch(B+PIPER.voice+'.onnx.json')).json();
-  if(!window.createPiperPhonemize)await loadScript(B+'piper_phonemize.js');
-  PIPER.wasm=await fetchBuf(B+'piper_phonemize.wasm');PIPER.data=await fetchBuf(B+'piper_phonemize.data',prog());base+=PIPER.data.length;
+  const B=PIPER.base,tot=95e6;let base=0;const prog=()=>(g2,n)=>onp&&onp(Math.min(.99,(base+g2)/tot));
+  await piperCore(prog());base+=PIPER.data.length;PIPER.cfg=await(await fetch(B+PIPER.voice+'.onnx.json')).json();
   const model=await fetchBuf(B+PIPER.voice+'.onnx',prog());base+=model.length;
   PIPER.sess=await ort.InferenceSession.create(model,{executionProviders:['wasm'],graphOptimizationLevel:'all'});onp&&onp(1);return true})().catch(e=>{PIPER.ready=null;throw e});return PIPER.ready}
-async function phonemeIds(text){const out=[];
+/* giọng của anh đã huấn luyện riêng (file .onnx nạp trong Phòng thu giọng) */
+function piperMine(onp){if(PIPER.mineReady)return PIPER.mineReady;PIPER.mineReady=(async()=>{const mm=window.GiongAnh&&await GiongAnh.mineModel();if(!mm)throw new Error('chưa nạp giọng huấn luyện riêng (mở Phòng thu giọng, mục Cách 1)');
+  await piperCore((g2,n)=>onp&&onp(Math.min(.9,g2/(n||18e6))));PIPER.mine={sess:await ort.InferenceSession.create(new Uint8Array(mm.model),{executionProviders:['wasm'],graphOptimizationLevel:'all'}),cfg:mm.cfg};onp&&onp(1);return true})().catch(e=>{PIPER.mineReady=null;throw e});return PIPER.mineReady}
+async function phonemeIds(text,cfg){cfg=cfg||PIPER.cfg;const out=[];
  const mod=await createPiperPhonemize({print:d=>out.push(d),printErr:()=>{},wasmBinary:PIPER.wasm.buffer.slice(0),
   getPreloadedPackage:()=>PIPER.data.buffer.slice(0),locateFile:u=>PIPER.base+String(u).split('/').pop()});
- mod.callMain(['-l',(PIPER.cfg.espeak&&PIPER.cfg.espeak.voice)||'vi','--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data']);
+ mod.callMain(['-l',(cfg.espeak&&cfg.espeak.voice)||'vi','--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data']);
  let ids=[];for(const ln of out){try{const j=JSON.parse(ln);if(Array.isArray(j.phoneme_ids))ids=ids.concat(j.phoneme_ids)}catch(e){}}return ids}
 const cleanSay=t=>String(t||'').replace(/\n/g,' ').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/[#*_~|<>]/g,' ').replace(/\s+/g,' ').trim();
-async function piperSay(text,rate){const ids=await phonemeIds(text);if(!ids.length)return null;const inf=PIPER.cfg.inference||{};
+async function piperSay(text,rate,which){const V2=which==='mine'&&PIPER.mine?PIPER.mine:{sess:PIPER.sess,cfg:PIPER.cfg},ids=await phonemeIds(text,V2.cfg);if(!ids.length)return null;const inf=V2.cfg.inference||{};
  const f={input:new ort.Tensor('int64',BigInt64Array.from(ids,x=>BigInt(x)),[1,ids.length]),input_lengths:new ort.Tensor('int64',BigInt64Array.from([BigInt(ids.length)]),[1]),
   scales:new ort.Tensor('float32',Float32Array.from([inf.noise_scale??.667,(inf.length_scale??1)/(rate||1),inf.noise_w??.8]),[3])};
- if((PIPER.cfg.num_speakers||1)>1)f.sid=new ort.Tensor('int64',BigInt64Array.from([0n]),[1]);
- const r=await PIPER.sess.run(f),k=Object.keys(r)[0];return{pcm:r[k].data,sr:(PIPER.cfg.audio&&PIPER.cfg.audio.sample_rate)||22050}}
+ if((V2.cfg.num_speakers||1)>1)f.sid=new ort.Tensor('int64',BigInt64Array.from([0n]),[1]);
+ const r=await V2.sess.run(f),k=Object.keys(r)[0];return{pcm:r[k].data,sr:(V2.cfg.audio&&V2.cfg.audio.sample_rate)||22050}}
 function wavOf(pcm,sr){const pad=Math.round(sr*.06),n=pcm.length+pad*2,buf=new ArrayBuffer(44+n*2),v=new DataView(buf),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  let pk=0;for(let i=0;i<pcm.length;i++)pk=Math.max(pk,Math.abs(pcm[i]));const g=pk>0?Math.min(4,.89/pk):1,fd=Math.round(sr*.012);
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -1394,11 +1630,14 @@ async function aiVoice(b){if(aiBusy)return;const src=b&&b.dataset.src||'',hint=$
  if(!lines.length)return toast('Chưa có lời đọc. Anh gõ lời vào ô, hoặc chọn mẫu để có chữ từng bước.');
  if(playing)stop();aiBusy=true;b.disabled=true;const old=b.textContent;
  try{
-  b.textContent='Đang tải bộ giọng…';await piperInit(f=>{hint.textContent=`Đang tải bộ giọng đọc: ${Math.round(f*100)}% (chỉ tải lần đầu)`});
+  const eng=window.GiongAnh?GiongAnh.engine():'piper';b.textContent='Đang chuẩn bị giọng…';
+  if(eng==='piper')await piperInit(f=>{hint.textContent=`Đang tải bộ giọng đọc: ${Math.round(f*100)}% (chỉ tải lần đầu)`});
+  else if(eng==='mine')await piperMine(f=>{hint.textContent=`Đang mở giọng của anh: ${Math.round(f*100)}%`});
   const rate=+$('#'+src+'aiRate').value||1;P.audios=P.audios.filter(a=>!a.ai);if($('#'+src+'aiSub').checked)P.subs=P.subs.filter(x=>!x.ai);
   let t=.3,made=0;const subs=[];
   for(let i=0;i<lines.length;i++){const L=lines[i];b.textContent=`Đang đọc câu ${i+1}/${lines.length}…`;hint.textContent=L.text;await new Promise(r=>setTimeout(r,20));
-   const r=await piperSay(L.text,rate);if(!r)continue;const m=await addVoiceMedia(wavOf(r.pcm,r.sr),'Giọng AI '+(i+1));if(!m)continue;
+   let vb2=null;if(eng==='piper'||eng==='mine'){const r=await piperSay(L.text,rate,eng);if(r)vb2=wavOf(r.pcm,r.sr)}else vb2=await GiongAnh.speak(L.text,rate,eng);if(!vb2)continue;
+   const m=await addVoiceMedia(vb2,(eng==='piper'?'Giọng AI ':'Giọng anh ')+(i+1));if(!m)continue;
    const at=Math.max(L.at!=null?L.at:t,t);P.audios.push({id:uid(),mediaId:m.id,type:'voice',ai:true,at:+at.toFixed(2),from:0,len:0,vol:1.15,fin:0,fout:.05,loop:false});
    subs.push({at,dur:m.dur,text:L.text});t=at+m.dur+.25;made++}
   if($('#'+src+'aiSub').checked)for(const x of subs){const parts=x.text.length>42?x.text.split(/(?<=[,.;:!?])\s+/).reduce((a,w)=>{const l=a[a.length-1];if(l&&(l+' '+w).length<=42)a[a.length-1]=l+' '+w;else a.push(w);return a},[]):[x.text];
@@ -1407,7 +1646,7 @@ async function aiVoice(b){if(aiBusy)return;const src=b&&b.dataset.src||'',hint=$
   changed();fillAll();const over=t-.25-total;
   hint.textContent=made?(over>.3?`Đã tạo ${made} câu. Lời đọc dài hơn video ${over.toFixed(1)} giây, anh bớt chữ hoặc chọn độ dài video dài hơn.`:`Đã tạo ${made} câu giọng đọc, nằm ở dòng Âm thanh. Bấm phát để nghe.`):'Chưa tạo được giọng đọc.';
   toast(made?'Đã lồng tiếng AI xong':'Chưa tạo được giọng đọc')}
- catch(e){hint.textContent='Chưa tạo được giọng đọc: '+(e&&e.message||e)+'. Bộ giọng chỉ có ở bản cài (GitHub) hoặc bản máy tính.';toast('Chưa tạo được giọng đọc')}
+ catch(e){hint.textContent='Chưa tạo được giọng đọc: '+(e&&e.message||e)+'.';toast('Chưa tạo được giọng đọc')}
  finally{aiBusy=false;b.disabled=false;b.textContent=old}}
 async function builtinMusic(){try{const r=await fetch('nhac/lofi-nhe.mp3');if(!r.ok)throw 0;const f=new File([await r.blob()],'Nhạc nhẹ có sẵn.mp3',{type:'audio/mpeg'});P.audios=P.audios.filter(a=>a.type!=='music');const a=await addAudio(f,'music','Nhạc nhẹ có sẵn');if(a){a.vol=.55;changed()}}
  catch(e){toast('Bản này chưa có nhạc có sẵn, anh chọn nhạc từ máy nhé')}}
@@ -1454,7 +1693,9 @@ $('#emo').innerHTML=EMO.map(e=>`<button data-act="stk" data-e="${e}" aria-label=
 $('#badges').innerHTML=BADGE.map((b,i)=>`<button data-act="badge" data-i="${i}" style="background:${b[1]};color:${b[2]}">${b[0]}</button>`).join('');
 $('#subFont').innerHTML=FONTS.map(f=>`<option value="${f}">${f}</option>`).join('');
 $('#spres').innerHTML=SUBP.map(([k,n,o])=>{const S={...SUB0,...o},st=`font-family:'${S.font}',sans-serif;font-weight:${S.weight};color:${S.color};${S.box?`background:${hexA(S.boxColor,S.boxOp)};padding:2px 6px;border-radius:4px;`:''}${S.strokeW?`-webkit-text-stroke:${Math.min(2,S.strokeW/3)}px ${S.stroke};paint-order:stroke fill;`:''}${S.shadow?'text-shadow:0 1px 4px #000a;':''}`,tx=S.mode==='karaoke'?`<span style="color:${S.hl}">CHỮ</span> MẪU`:S.mode==='word'?'CHỮ':S.upper?'CHỮ MẪU':'Chữ mẫu';return`<button class="spb" data-act="subSty" data-s="${k}"><b><span style="${st}${S.mode==='word'?'font-size:22px;color:'+S.hl+';':''}">${tx}</span></b><small>${n}</small></button>`}).join('');
-$('#sfx').innerHTML=SFX.map(s=>`<button class="b sm" data-act="sfx" data-s2="${s[0]}">${s[1]}</button>`).join('');
+$('#sfx').innerHTML=SFX.map(s=>`<button class="b sm" data-act="sfx" data-s2="${s[0]}">${s[1]}</button>`).join('');renderMus();
+if(window.GiongAnh)GiongAnh.init({toast,saveBlob});
+if(/[?&]debug\b/.test(location.search))window.BDV={P:()=>P,total:()=>total,seek,draw,media,autoTrans,EXP:()=>EXP,T:()=>T};
 {const m=pickMime();$('#fmtInfo').textContent=!m?'Trình duyệt này không xuất được video. Anh dùng Chrome hoặc Edge bản mới.':m.includes('mp4')?'Máy này xuất ra MP4 (H.264), đăng thẳng TikTok, Facebook, Zalo được.':'Máy này xuất ra WebM. TikTok, Facebook vẫn nhận; cần MP4 thì mở trang bằng Chrome hoặc Edge bản mới.'}
 P.clips=[{id:uid(),kind:'title',name:'Màn chữ mẫu',mediaId:null,in:0,out:0,dur:5,speed:1,vol:1,fit:'cover',bgc:'#000000',zoom:1,px:0,py:0,rot:0,flip:false,motion:'none',eff:'none',trans:'none',bg:'#1b2c4d',bg2:'#04060c'}];
 P.texts=[newText({...STY.mood,text:'Đêm nay đường vắng quá…\nchỉ còn mình với tiếng mưa',y:.52,start:.3,end:4.8}),newText({kind:'sticker',text:'🌧️',size:120,shadow:false,fx:'pop',loop:'float',x:.5,y:.3,start:.8,end:4.8})];
